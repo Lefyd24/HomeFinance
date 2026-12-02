@@ -1,8 +1,9 @@
 import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { Button } from '@/components/ui/button'
 import { Chart, ChartFrame } from '../ChartFrame'
-import { baseAxisStyle, compactNumber, polarityItemStyle, tooltipStyle, useChartTheme, MAX_SERIES, seriesHoverSafe } from '../chartTheme'
+import { baseAxisStyle, compactNumber, polarityItemStyle, tooltipStyle, useChartTheme, MAX_SERIES } from '../chartTheme'
 import { formatCurrency } from '../../lib/format'
 import { getCategoryBreakdown, getSavingsRate, type CashflowReport } from '../reportsPageApi'
 import type { ReportFilters } from '../useReportFilters'
@@ -76,7 +77,6 @@ export function OverviewTab({
         {
           name: moneyInLabel,
           type: 'bar' as const,
-          ...seriesHoverSafe,
           data: cashflow.income,
           barMaxWidth: 22,
           itemStyle: { ...polarityItemStyle(theme, 'positive'), borderRadius: [4, 4, 0, 0] },
@@ -84,7 +84,6 @@ export function OverviewTab({
         {
           name: moneyOutLabel,
           type: 'bar' as const,
-          ...seriesHoverSafe,
           data: cashflow.expenses,
           barMaxWidth: 22,
           itemStyle: { ...polarityItemStyle(theme, 'negative'), borderRadius: [4, 4, 0, 0] },
@@ -92,7 +91,6 @@ export function OverviewTab({
         {
           name: netLabel,
           type: 'line' as const,
-          ...seriesHoverSafe,
           data: net,
           smooth: true,
           symbolSize: 8,
@@ -117,7 +115,7 @@ export function OverviewTab({
     const tail = sorted.slice(MAX_SERIES)
     const otherLabel = t('series.other')
     const items = tail.length
-      ? [...head, { name: otherLabel, amount: tail.reduce((sum, row) => sum + row.amount, 0), color: null, count: 0 }]
+      ? [...head, { id: null as number | null, name: otherLabel, amount: tail.reduce((sum, row) => sum + row.amount, 0), color: null, count: 0 }]
       : head
 
     // ECharts draws the first category at the bottom of a value/category pair.
@@ -142,9 +140,9 @@ export function OverviewTab({
       series: [
         {
           type: 'bar' as const,
-          ...seriesHoverSafe,
           data: ordered.map((item, index) => ({
             value: item.amount,
+            categoryId: item.id,
             itemStyle: {
               color: theme.seriesColor(ordered.length - 1 - index),
               borderRadius: [0, 4, 4, 0],
@@ -188,7 +186,6 @@ export function OverviewTab({
       series: [
         {
           type: 'bar' as const,
-          ...seriesHoverSafe,
           data: savings.rate.map((value) => ({
             value,
             itemStyle: {
@@ -229,12 +226,24 @@ export function OverviewTab({
         <ChartFrame
           title={t('overview.ranked.title')}
           hint={t('overview.ranked.hint')}
+          action={
+            <Button variant="ghost" size="sm" className="max-sm:h-11" onClick={() => filters.setTab('spending')}>
+              {t('overview.ranked.seeAll')}
+            </Button>
+          }
           loading={breakdownLoading}
           isEmpty={!rankedOption}
           emptyMessage={t('overview.ranked.empty')}
           height={rankedHeight}
         >
-          {rankedOption && <Chart option={rankedOption} height={rankedHeight} />}
+          {rankedOption && (
+            <Chart
+              option={rankedOption}
+              height={rankedHeight}
+              label={t('overview.ranked.title')}
+              onSelect={(data) => typeof data.categoryId === 'number' && filters.openCategory(data.categoryId)}
+            />
+          )}
         </ChartFrame>
       </div>
 

@@ -82,6 +82,9 @@ export interface ReportFilters {
   accountIds: number[]
   categoryIds: number[]
   tab: string
+  /** Spending drill-down: a category id or a payee name, kept in the URL. */
+  drillCategoryId: number | null
+  drillMerchant: string | null
   params: ReportParams
   /** True when anything narrows the data beyond the date window. */
   hasDimensionFilters: boolean
@@ -92,6 +95,10 @@ export interface ReportFilters {
   clearAccounts: () => void
   clearCategories: () => void
   setTab: (tab: string) => void
+  /** Select what the spending transaction table lists; `null` clears it. */
+  setDrill: (drill: { categoryId: number } | { merchant: string } | null) => void
+  /** Jump to the spending tab with a category already selected. */
+  openCategory: (categoryId: number) => void
   reset: () => void
 }
 
@@ -107,6 +114,10 @@ export function useReportFilters(defaultTab = 'overview'): ReportFilters {
   const categoriesParam = searchParams.get('categories') ?? ''
   const accountIds = useMemo(() => parseIds(accountsParam), [accountsParam])
   const categoryIds = useMemo(() => parseIds(categoriesParam), [categoriesParam])
+
+  const drillCategoryParam = Number(searchParams.get('cat'))
+  const drillCategoryId = Number.isInteger(drillCategoryParam) && drillCategoryParam > 0 ? drillCategoryParam : null
+  const drillMerchant = searchParams.get('payee') || null
 
   const computed = computeRange(range === 'custom' ? DEFAULT_RANGE : range)
   const startDate = range === 'custom' ? (searchParams.get('from') ?? computed.start) : computed.start
@@ -157,6 +168,8 @@ export function useReportFilters(defaultTab = 'overview'): ReportFilters {
     accountIds,
     categoryIds,
     tab,
+    drillCategoryId,
+    drillMerchant,
     params,
     hasDimensionFilters: accountIds.length > 0 || categoryIds.length > 0,
     setRange: (next) =>
@@ -181,12 +194,27 @@ export function useReportFilters(defaultTab = 'overview'): ReportFilters {
     clearAccounts: () => update((search) => search.delete('accounts')),
     clearCategories: () => update((search) => search.delete('categories')),
     setTab: (next) => update((search) => search.set('tab', next)),
+    setDrill: (drill) =>
+      update((search) => {
+        search.delete('cat')
+        search.delete('payee')
+        if (drill && 'categoryId' in drill) search.set('cat', String(drill.categoryId))
+        if (drill && 'merchant' in drill) search.set('payee', drill.merchant)
+      }),
+    openCategory: (categoryId) =>
+      update((search) => {
+        search.set('tab', 'spending')
+        search.delete('payee')
+        search.set('cat', String(categoryId))
+      }),
     reset: () =>
       update((search) => {
         search.delete('accounts')
         search.delete('categories')
         search.delete('from')
         search.delete('to')
+        search.delete('cat')
+        search.delete('payee')
         search.set('range', DEFAULT_RANGE)
       }),
   }

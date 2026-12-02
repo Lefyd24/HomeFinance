@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import ReactECharts from 'echarts-for-react'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -61,17 +61,40 @@ export function ChartFrame({
 }
 
 /**
- * ECharts with the settings every chart here wants: SVG output (crisp at any
- * zoom, and readable in a screenshot), no stale-option merging, and a height
- * the caller controls.
+ * ECharts with the settings every chart here wants: no stale-option merging and
+ * a height the caller controls. Canvas, not SVG: the SVG renderer rebuilds
+ * per-element filters and clip paths on every hover, which is where bars were
+ * disappearing. `onSelect` fires with the clicked data item's `data` payload.
  */
-export function Chart({ option, height = 300 }: { option: object; height?: number }) {
+export function Chart({
+  option,
+  height = 300,
+  onSelect,
+  label,
+}: {
+  option: object
+  height?: number
+  onSelect?: (data: Record<string, unknown>) => void
+  /** Accessible name for the chart; the figures are also available as text elsewhere. */
+  label?: string
+}) {
+  const normalized = useMemo(() => normalizeChartOption(option), [option])
+  const onEvents = useMemo(
+    () =>
+      onSelect
+        ? { click: (params: { data?: Record<string, unknown> }) => params.data && onSelect(params.data) }
+        : undefined,
+    [onSelect],
+  )
   return (
-    <ReactECharts
-      option={normalizeChartOption(option)}
-      notMerge
-      opts={{ renderer: 'svg' }}
-      style={{ height, width: '100%' }}
-    />
+    <div role="img" aria-label={label} className={onSelect ? '[&_canvas]:cursor-pointer' : undefined}>
+      <ReactECharts
+        option={normalized}
+        notMerge
+        opts={{ renderer: 'canvas' }}
+        onEvents={onEvents}
+        style={{ height, width: '100%' }}
+      />
+    </div>
   )
 }
