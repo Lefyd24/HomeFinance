@@ -44,7 +44,7 @@ function mockCashflow() {
 
 function mockOverviewSupport() {
   vi.spyOn(reportsPageApi, 'getCategoryBreakdown').mockResolvedValue({
-    categories: [{ name: 'Groceries', color: null, amount: 2500, count: 40 }],
+    categories: [{ id: 1, name: 'Groceries', color: null, amount: 2500, count: 40 }],
   })
   vi.spyOn(reportsPageApi, 'getSavingsRate').mockResolvedValue({
     labels: ['2026-01', '2026-02'],
@@ -72,7 +72,7 @@ describe('ReportsPage', () => {
 
     renderPage()
 
-    // Cashflow combo, ranked categories, savings rate — each on its own query.
+    // Cashflow combo, ranked categories, savings rate, each on its own query.
     await waitFor(() => expect(screen.getAllByTestId('chart')).toHaveLength(3))
   })
 
@@ -101,10 +101,13 @@ describe('ReportsPage', () => {
           paid_pct: 60,
           interest_rate: 18.5,
           projected_payoff: '2026-12-01',
+          interest_paid: 20,
+          paid_in_period: 100,
         },
       ],
       total_current: 400,
       total_interest_paid: 120,
+      total_paid_in_period: 100,
     })
 
     renderPage('/reports?tab=debt')
@@ -164,5 +167,64 @@ describe('ReportsPage', () => {
     await userEvent.click(screen.getByRole('tab', { name: 'Budgets' }))
 
     expect(await screen.findByText(/1 budget is over the limit/)).toBeInTheDocument()
+  })
+
+  it('measures budgets over the selected window, not just the current period', async () => {
+    mockCashflow()
+    mockOverviewSupport()
+    const budgetSpy = vi.spyOn(reportsPageApi, 'getBudgetPerformance').mockResolvedValue({
+      budgets: [{ id: 1, name: 'Eating out', limit: 600, spent: 260, pct: 43.3 }],
+    })
+
+    renderPage('/reports?tab=budgets&range=custom&from=2026-01-01&to=2026-03-31&categories=4')
+
+    expect(await screen.findByText('Eating out')).toBeInTheDocument()
+    expect(budgetSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ start_date: '2026-01-01', end_date: '2026-03-31', category_ids: '4' }),
+    )
+  })
+
+  it('drops balance history from cash flow and puts the table first', async () => {
+    mockCashflow()
+    mockOverviewSupport()
+
+    renderPage('/reports?tab=cashflow')
+
+    const table = await screen.findByText('Period by period')
+    const waterfall = screen.getByText('What each month did to your balance')
+    expect(screen.queryByText('Balance history')).not.toBeInTheDocument()
+    expect(table.compareDocumentPosition(waterfall) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('lists the transactions behind a spending category and pages through them', async () => {
+    mockCashflow()
+    mockOverviewSupport()
+    vi.spyOn(reportsPageApi, 'getTopMerchants').mockResolvedValue({ labels: [], data: [] })
+    vi.spyOn(reportsPageApi, 'getWeekdayHeatmap').mockResolvedValue({ weekdays: [], data: [] })
+    const txSpy = vi.spyOn(reportsPageApi, 'getReportTransactions').mockResolvedValue({
+      items: [
+        { id: 9, date: '2026-02-03', description: 'Market', account_name: 'Main', category_name: 'Groceries', amount: 42 },
+      ],
+      total: 25,
+      total_amount: 2500,
+      page: 1,
+      per_page: 10,
+    })
+
+    renderPage('/reports?tab=spending')
+
+    expect(screen.queryByText('Month-on-month change')).not.toBeInTheDocument()
+
+    await userEvent.click(await screen.findByRole('button', { name: /Groceries/ }))
+    expect(await screen.findByText('Transactions: Groceries')).toBeInTheDocument()
+    expect(txSpy).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ drillCategoryId: 1, page: 1 }),
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Next page' }))
+    await waitFor(() =>
+      expect(txSpy).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ page: 2 })),
+    )
   })
 })

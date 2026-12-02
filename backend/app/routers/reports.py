@@ -217,6 +217,7 @@ def get_category_breakdown(
         end_date = date.today()
 
     query = db.query(
+        Category.id,
         Category.name,
         Category.color,
         func.sum(Transaction.effective_amount).label("total"),
@@ -233,6 +234,7 @@ def get_category_breakdown(
     return {
         "categories": [
             {
+                "id": r.id,
                 "name": r.name,
                 "color": r.color,
                 "amount": float(r.total),
@@ -544,27 +546,93 @@ def get_net_worth(
     return {"labels": labels, "data": data}
 
 
+def _overlap_days(a_start: date, a_end: date, b_start: Optional[date], b_end: Optional[date]) -> int:
+    """Inclusive day count of the overlap between two ranges (open ends allowed on b)."""
+    lo = max(a_start, b_start) if b_start else a_start
+    hi = min(a_end, b_end) if b_end else a_end
+    return max(0, (hi - lo).days + 1)
+
+
 @router.get("/budget-performance")
 def get_budget_performance(
+    start_date: Optional[date] = None,
+    end_date: Optional[date] = None,
+    account_ids: Optional[str] = None,
+    category_ids: Optional[str] = None,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    """Get spend vs limit for each of the user's budgets.
+    """Spend vs limit for each of the user's budgets.
 
-    Reuses `calculate_budget_progress` from `app.routers.budgets` (the same
-    function backing `GET /budgets/{id}/progress`) so the spend figure here
-    matches what the Budgets page shows — no separate spend formula.
+    Without a date window this is each budget's *current* period, via
+    `calculate_budget_progress` (the figure the Budgets page shows).
+
+    With `start_date`/`end_date` the spend is taken over that window instead,
+    narrowed by the account/category filters, and the limit is scaled to the
+    window (a monthly budget over six months is six months of limit) so the
+    percentage still means "used this much of what you allowed yourself".
     """
     budgets = db.query(Budget).filter(Budget.user_id == current_user.id).all()
 
+    if not start_date or not end_date:
+        out = []
+        for budget in budgets:
+            progress = calculate_budget_progress(db, budget)
+            out.append({
+                "name": progress.name,
+                "limit": float(progress.amount),
+                "spent": float(progress.spent),
+                "pct": round(progress.percentage, 1)
+            })
+        return {"budgets": out}
+
+    if end_date < start_date:
+        raise HTTPException(status_code=422, detail="end_date must not precede start_date")
+
+    filter_cats = set(_parse_id_list(category_ids) or [])
+
     out = []
     for budget in budgets:
-        progress = calculate_budget_progress(db, budget)
+        budget_cats = [bc.category_id for bc in budget.budget_categories]
+        # A category filter that misses every category of this budget leaves nothing to report.
+        if filter_cats and budget_cats and not filter_cats.intersection(budget_cats):
+            continue
+
+        days = _overlap_days(start_date, end_date, budget.start_date, budget.end_date)
+        if days == 0:
+            continue
+        eff_start = max(start_date, budget.start_date) if budget.start_date else start_date
+        eff_end = min(end_date, budget.end_date) if budget.end_date else end_date
+
+        if budget.period == "monthly":
+            periods = max(1.0, days / 30.4375)
+        elif budget.period == "yearly":
+            periods = max(1.0 / 12, days / 365.25)
+        elif budget.start_date and budget.end_date:
+            span = (budget.end_date - budget.start_date).days + 1
+            periods = days / span if span else 1.0
+        else:
+            periods = 1.0
+        limit = float(budget.amount) * periods
+
+        query = db.query(func.sum(Transaction.effective_amount)).filter(
+            Transaction.user_id == current_user.id,
+            Transaction.type == "expense",
+            Transaction.date >= eff_start,
+            Transaction.date <= eff_end,
+        )
+        if budget_cats:
+            query = query.filter(Transaction.category_id.in_(budget_cats))
+        query = _apply_filters(query, account_ids, category_ids)
+        spent = float(query.scalar() or 0)
+
         out.append({
-            "name": progress.name,
-            "limit": float(progress.amount),
-            "spent": float(progress.spent),
-            "pct": round(progress.percentage, 1)
+            "id": budget.id,
+            "name": budget.name,
+            "limit": round(limit, 2),
+            "spent": round(spent, 2),
+            "pct": round(spent / limit * 100, 1) if limit > 0 else 0.0,
+            "category_ids": budget_cats,
         })
 
     return {"budgets": out}
@@ -572,25 +640,41 @@ def get_budget_performance(
 
 @router.get("/debt-insights")
 def get_debt_insights(
+    start_date: Optional[date] = None,
+    end_date: Optional[date] = None,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    """Get per-debt payoff insights plus portfolio totals."""
+    """Get per-debt payoff insights plus portfolio totals.
+
+    Balances are as of today. With a date window, `interest_paid` and
+    `paid_in_period` cover payments dated inside it; without one, all time.
+    """
     debts = db.query(Debt).filter(Debt.user_id == current_user.id).all()
 
     out = []
     total_current = 0.0
     total_interest_paid = 0.0
+    total_paid_in_period = 0.0
 
     for debt in debts:
         paid = (debt.original_balance - debt.current_balance) if debt.original_balance else 0.0
         paid_pct = round(paid / debt.original_balance * 100, 1) if debt.original_balance else 0.0
         total_current += float(debt.current_balance or 0)
 
-        interest_paid = db.query(func.sum(DebtPayment.interest_amount)).filter(
-            DebtPayment.debt_id == debt.id
-        ).scalar() or 0.0
-        total_interest_paid += float(interest_paid)
+        pay_query = db.query(
+            func.sum(DebtPayment.interest_amount),
+            func.sum(DebtPayment.amount),
+        ).filter(DebtPayment.debt_id == debt.id)
+        if start_date:
+            pay_query = pay_query.filter(DebtPayment.payment_date >= start_date)
+        if end_date:
+            pay_query = pay_query.filter(DebtPayment.payment_date <= end_date)
+        interest_paid, paid_in_period = pay_query.one()
+        interest_paid = float(interest_paid or 0)
+        paid_in_period = float(paid_in_period or 0)
+        total_interest_paid += interest_paid
+        total_paid_in_period += paid_in_period
 
         projected_payoff = None
         if debt.minimum_payment and debt.minimum_payment > 0 and debt.current_balance:
@@ -605,13 +689,82 @@ def get_debt_insights(
             "original_balance": float(debt.original_balance or 0),
             "paid_pct": paid_pct,
             "interest_rate": debt.interest_rate,
-            "projected_payoff": projected_payoff
+            "projected_payoff": projected_payoff,
+            "interest_paid": round(interest_paid, 2),
+            "paid_in_period": round(paid_in_period, 2),
         })
 
     return {
         "debts": out,
         "total_current": round(total_current, 2),
-        "total_interest_paid": round(total_interest_paid, 2)
+        "total_interest_paid": round(total_interest_paid, 2),
+        "total_paid_in_period": round(total_paid_in_period, 2),
+    }
+
+
+@router.get("/transactions")
+def get_report_transactions(
+    start_date: date,
+    end_date: date,
+    account_ids: Optional[str] = None,
+    category_ids: Optional[str] = None,
+    drill_category_id: Optional[int] = None,
+    merchant: Optional[str] = None,
+    type: str = "expense",
+    page: int = 1,
+    per_page: int = 10,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Paginated transactions behind a report figure.
+
+    Same window and account/category filters as the charts, plus an optional
+    category or merchant (description) to drill into, so the rows always add up
+    to the bar or tile that was clicked.
+    """
+    if type not in ("expense", "income"):
+        raise HTTPException(status_code=422, detail="type must be expense or income")
+    page = max(1, page)
+    per_page = min(100, max(1, per_page))
+
+    query = db.query(Transaction).filter(
+        Transaction.user_id == current_user.id,
+        Transaction.type == type,
+        Transaction.date >= start_date,
+        Transaction.date <= end_date,
+    )
+    query = _apply_filters(query, account_ids, category_ids)
+    if drill_category_id is not None:
+        query = query.filter(Transaction.category_id == drill_category_id)
+    if merchant is not None:
+        if merchant == "Unknown":
+            query = query.filter((Transaction.description.is_(None)) | (Transaction.description == ""))
+        else:
+            query = query.filter(Transaction.description == merchant)
+
+    total = query.count()
+    total_amount = query.with_entities(func.sum(Transaction.effective_amount)).scalar() or 0
+    rows = (
+        query.order_by(Transaction.date.desc(), Transaction.id.desc())
+        .offset((page - 1) * per_page).limit(per_page).all()
+    )
+
+    return {
+        "items": [
+            {
+                "id": tx.id,
+                "date": tx.date.isoformat(),
+                "description": tx.description,
+                "account_name": tx.account.name if tx.account else None,
+                "category_name": tx.category.name if tx.category else None,
+                "amount": float(tx.effective_amount),
+            }
+            for tx in rows
+        ],
+        "total": total,
+        "total_amount": float(total_amount),
+        "page": page,
+        "per_page": per_page,
     }
 
 

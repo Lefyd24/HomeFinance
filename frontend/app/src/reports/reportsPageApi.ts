@@ -25,7 +25,7 @@ export interface SeriesReport {
 }
 
 export interface CategoryBreakdown {
-  categories: Array<{ name: string; color: string | null; amount: number; count: number }>
+  categories: Array<{ id: number; name: string; color: string | null; amount: number; count: number }>
 }
 
 export interface BalanceHistoryReport {
@@ -49,7 +49,32 @@ export interface SavingsRateReport {
 }
 
 export interface BudgetPerformance {
-  budgets: Array<{ name: string; limit: number; spent: number; pct: number }>
+  budgets: Array<{ id?: number; name: string; limit: number; spent: number; pct: number }>
+}
+
+export interface ReportTransaction {
+  id: number
+  date: string
+  description: string | null
+  account_name: string | null
+  category_name: string | null
+  amount: number
+}
+
+export interface ReportTransactionPage {
+  items: ReportTransaction[]
+  total: number
+  total_amount: number
+  page: number
+  per_page: number
+}
+
+export interface ReportTransactionQuery {
+  drillCategoryId?: number
+  merchant?: string
+  type?: 'expense' | 'income'
+  page: number
+  perPage: number
 }
 
 export interface DebtInsights {
@@ -60,9 +85,12 @@ export interface DebtInsights {
     paid_pct: number
     interest_rate: number | null
     projected_payoff: string | null
+    interest_paid: number
+    paid_in_period: number
   }>
   total_current: number
   total_interest_paid: number
+  total_paid_in_period: number
 }
 
 type QueryValue = string | number | undefined
@@ -116,12 +144,29 @@ export function getSpendingMom(params: ReportParams) {
   return apiFetch<SpendingMom>(`/reports/spending-mom${qs(params)}`)
 }
 
-export function getBudgetPerformance() {
-  return apiFetch<BudgetPerformance>('/reports/budget-performance')
+/** Spend and (window-scaled) limit per budget, following the page filters. */
+export function getBudgetPerformance(params: ReportParams) {
+  return apiFetch<BudgetPerformance>(`/reports/budget-performance${qs(params)}`)
 }
 
-export function getDebtInsights() {
-  return apiFetch<DebtInsights>('/reports/debt-insights')
+/** Balances are as of today; payments and interest cover the window. */
+export function getDebtInsights(params: ReportParams) {
+  return apiFetch<DebtInsights>(
+    `/reports/debt-insights${qs({ start_date: params.start_date, end_date: params.end_date })}`,
+  )
+}
+
+export function getReportTransactions(params: ReportParams, query: ReportTransactionQuery) {
+  return apiFetch<ReportTransactionPage>(
+    `/reports/transactions${qs({
+      ...params,
+      drill_category_id: query.drillCategoryId,
+      merchant: query.merchant,
+      type: query.type ?? 'expense',
+      page: query.page,
+      per_page: query.perPage,
+    })}`,
+  )
 }
 
 /** Streams a CSV straight to the browser's downloads. */

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Landmark } from 'lucide-react'
+import { AlertTriangle, Landmark } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -9,12 +10,13 @@ import { EmptyState } from '../../ui/EmptyState'
 import { StatCard, StatStrip } from '../../ui/StatStrip'
 import { formatCurrency, formatDate } from '../../lib/format'
 import { getDebtInsights } from '../reportsPageApi'
+import type { ReportFilters } from '../useReportFilters'
 
-export function DebtTab() {
+export function DebtTab({ filters }: { filters: ReportFilters }) {
   const { t } = useTranslation('reports')
-  const { data, isLoading } = useQuery({
-    queryKey: ['reports', 'debt-insights'],
-    queryFn: getDebtInsights,
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: ['reports', 'debt-insights', filters.startDate, filters.endDate],
+    queryFn: () => getDebtInsights(filters.params),
   })
 
   if (isLoading) {
@@ -23,6 +25,21 @@ export function DebtTab() {
         <Skeleton className="h-24 w-full rounded-xl" />
         <Skeleton className="h-64 w-full rounded-xl" />
       </div>
+    )
+  }
+
+  if (isError) {
+    return (
+      <EmptyState
+        icon={AlertTriangle}
+        title={t('debt.error.title')}
+        description={t('debt.error.description')}
+        action={
+          <Button variant="outline" size="sm" className="max-sm:h-11" onClick={() => refetch()}>
+            {t('debt.error.retry')}
+          </Button>
+        }
+      />
     )
   }
 
@@ -52,7 +69,7 @@ export function DebtTab() {
 
   return (
     <div className="flex flex-col gap-4">
-      <StatStrip className="xl:grid-cols-3">
+      <StatStrip className="xl:grid-cols-4">
         <StatCard
           label={t('debt.stats.stillOwed')}
           value={formatCurrency(data?.total_current ?? 0)}
@@ -67,6 +84,14 @@ export function DebtTab() {
             amount: formatCurrency(totalOriginal),
           })}
           tone="success"
+        />
+        <StatCard
+          label={t('debt.stats.paidInPeriod')}
+          value={formatCurrency(data?.total_paid_in_period ?? 0)}
+          hint={t('debt.stats.paidInPeriodHint', {
+            start: formatDate(filters.startDate),
+            end: formatDate(filters.endDate),
+          })}
         />
         <StatCard
           label={t('debt.stats.interestPaid')}
@@ -123,6 +148,8 @@ export function DebtTab() {
 
               <p className="mt-1.5 text-xs text-muted-foreground">
                 {t('debt.progress.paidOff', { pct: debt.paid_pct.toFixed(0) })}
+                {debt.paid_in_period > 0 &&
+                  t('debt.progress.inPeriod', { amount: formatCurrency(debt.paid_in_period) })}
                 {debt.projected_payoff
                   ? t('debt.progress.clearBy', { date: formatDate(debt.projected_payoff) })
                   : t('debt.progress.setMinimum')}

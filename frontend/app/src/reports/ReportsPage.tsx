@@ -78,16 +78,16 @@ export function ReportsPage() {
             <OverviewTab filters={filters} cashflow={cashflow} cashflowLoading={cashflowLoading} />
           </TabsContent>
           <TabsContent value="cashflow">
-            <CashflowTab filters={filters} cashflow={cashflow} cashflowLoading={cashflowLoading} />
+            <CashflowTab cashflow={cashflow} cashflowLoading={cashflowLoading} />
           </TabsContent>
           <TabsContent value="spending">
             <SpendingTab filters={filters} />
           </TabsContent>
           <TabsContent value="budgets">
-            <BudgetsTab />
+            <BudgetsTab filters={filters} />
           </TabsContent>
           <TabsContent value="debt">
-            <DebtTab />
+            <DebtTab filters={filters} />
           </TabsContent>
         </Tabs>
       </div>

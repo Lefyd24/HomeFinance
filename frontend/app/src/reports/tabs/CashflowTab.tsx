@@ -1,31 +1,23 @@
 import { useMemo } from 'react'
-import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
 import { Chart, ChartFrame } from '../ChartFrame'
-import { baseAxisStyle, compactNumber, polarityItemStyle, tooltipStyle, useChartTheme, seriesHoverSafe } from '../chartTheme'
+import { baseAxisStyle, compactNumber, polarityItemStyle, tooltipStyle, useChartTheme } from '../chartTheme'
 import { formatCurrency } from '../../lib/format'
-import { getBalanceHistory, type CashflowReport } from '../reportsPageApi'
+import { StatCard, StatStrip } from '../../ui/StatStrip'
+import type { CashflowReport } from '../reportsPageApi'
 import { formatPeriodLabel } from '../periodLabels'
-import type { ReportFilters } from '../useReportFilters'
 
 export function CashflowTab({
-  filters,
   cashflow,
   cashflowLoading,
 }: {
-  filters: ReportFilters
   cashflow: CashflowReport | undefined
   cashflowLoading: boolean
 }) {
   const { t } = useTranslation('reports')
   const theme = useChartTheme()
-
-  const { data: balances, isLoading: balancesLoading } = useQuery({
-    queryKey: ['reports', 'balance-history', filters.params],
-    queryFn: () => getBalanceHistory(filters.params),
-  })
 
   const rows = useMemo(() => {
     if (!cashflow) return []
@@ -37,7 +29,6 @@ export function CashflowTab({
   }, [cashflow])
 
   const changeInBalanceLabel = t('series.changeInBalance')
-  const totalLabel = t('series.total')
 
   /**
    * A waterfall, not another pair of bars. The overview already shows the two
@@ -105,7 +96,6 @@ export function CashflowTab({
           name: changeInBalanceLabel,
           type: 'bar' as const,
           stack: 'waterfall',
-          ...seriesHoverSafe,
           barMaxWidth: 28,
           data: deltas.map((value, index) => ({
             value,
@@ -119,105 +109,40 @@ export function CashflowTab({
     }
   }, [rows, theme, t, changeInBalanceLabel])
 
-  /**
-   * Balance history is one line per account plus a Total. The Total is the
-   * one anyone reads first, so it gets the ink weight and the area fill;
-   * the per-account lines stay thin behind it.
-   */
-  const balanceOption = useMemo(() => {
-    if (!balances || balances.labels.length === 0) return null
+  const totals = useMemo(() => {
+    const income = rows.reduce((sum, row) => sum + row.income, 0)
+    const expenses = rows.reduce((sum, row) => sum + row.expenses, 0)
+    const best = rows.reduce<(typeof rows)[number] | null>((top, row) => (!top || row.net > top.net ? row : top), null)
+    const worst = rows.reduce<(typeof rows)[number] | null>((low, row) => (!low || row.net < low.net ? row : low), null)
+    return { income, expenses, net: income - expenses, best, worst }
+  }, [rows])
 
-    const accountSeries = balances.series.filter((entry) => entry.name !== 'Total')
-    const total = balances.series.find((entry) => entry.name === 'Total')
-
-    return {
-      tooltip: {
-        trigger: 'axis' as const,
-        ...tooltipStyle(theme),
-        valueFormatter: (value: number) => formatCurrency(value),
-      },
-      legend: {
-        bottom: 0,
-        type: 'scroll' as const,
-        icon: 'roundRect',
-        itemWidth: 10,
-        itemHeight: 10,
-        textStyle: { color: theme.muted, fontSize: 11 },
-      },
-      grid: { left: 4, right: 8, top: 16, bottom: 44, containLabel: true },
-      xAxis: {
-        type: 'category' as const,
-        data: balances.labels,
-        boundaryGap: false,
-        ...baseAxisStyle(theme),
-        splitLine: { show: false },
-        axisLabel: {
-          color: theme.muted,
-          fontSize: 11,
-          // One label per ~8 days keeps a six-month window readable.
-          interval: Math.max(0, Math.floor(balances.labels.length / 8) - 1),
-        },
-      },
-      yAxis: {
-        type: 'value' as const,
-        ...baseAxisStyle(theme),
-        axisLine: { show: false },
-        axisLabel: { color: theme.muted, fontSize: 11, formatter: compactNumber },
-      },
-      series: [
-        ...accountSeries.map((entry, index) => ({
-          name: entry.name,
-          type: 'line' as const,
-          ...seriesHoverSafe,
-          data: entry.data,
-          smooth: true,
-          showSymbol: false,
-          lineStyle: { width: 1.5, color: theme.seriesColor(index) },
-          itemStyle: { color: theme.seriesColor(index) },
-        })),
-        ...(total
-          ? [
-              {
-                name: totalLabel,
-                type: 'line' as const,
-                ...seriesHoverSafe,
-                data: total.data,
-                smooth: true,
-                showSymbol: false,
-                z: 5,
-                lineStyle: { width: 2.5, color: theme.ink },
-                itemStyle: { color: theme.ink },
-                areaStyle: { color: theme.ink, opacity: theme.isDark ? 0.1 : 0.06 },
-              },
-            ]
-          : []),
-      ],
-    }
-  }, [balances, theme, totalLabel])
+  const signed = (value: number) => `${value >= 0 ? '+' : '−'}${formatCurrency(Math.abs(value))}`
 
   return (
     <div className="flex flex-col gap-4">
-      <ChartFrame
-        title={t('cashflow.waterfall.title')}
-        hint={t('cashflow.waterfall.hint')}
-        loading={cashflowLoading}
-        isEmpty={!waterfallOption}
-        emptyMessage={t('cashflow.waterfall.empty')}
-        height={320}
-      >
-        {waterfallOption && <Chart option={waterfallOption} height={320} />}
-      </ChartFrame>
-
-      <ChartFrame
-        title={t('cashflow.balanceHistory.title')}
-        hint={t('cashflow.balanceHistory.hint')}
-        loading={balancesLoading}
-        isEmpty={!balanceOption}
-        emptyMessage={t('cashflow.balanceHistory.empty')}
-        height={320}
-      >
-        {balanceOption && <Chart option={balanceOption} height={320} />}
-      </ChartFrame>
+      <StatStrip className="xl:grid-cols-3">
+        <StatCard
+          label={t('cashflow.stats.net')}
+          value={cashflowLoading ? '…' : signed(totals.net)}
+          hint={t('cashflow.stats.netHint', {
+            income: formatCurrency(totals.income),
+            expenses: formatCurrency(totals.expenses),
+          })}
+          tone={cashflowLoading || rows.length === 0 ? 'default' : totals.net >= 0 ? 'success' : 'destructive'}
+          className="max-xl:col-span-2"
+        />
+        <StatCard
+          label={t('cashflow.stats.best')}
+          value={totals.best ? signed(totals.best.net) : '-'}
+          hint={totals.best ? formatPeriodLabel(totals.best.label, t) : undefined}
+        />
+        <StatCard
+          label={t('cashflow.stats.worst')}
+          value={totals.worst ? signed(totals.worst.net) : '-'}
+          hint={totals.worst ? formatPeriodLabel(totals.worst.label, t) : undefined}
+        />
+      </StatStrip>
 
       <ChartFrame
         title={t('cashflow.table.title')}
@@ -249,14 +174,39 @@ export function CashflowTab({
                       row.net >= 0 ? 'text-success' : 'text-destructive',
                     )}
                   >
-                    {row.net >= 0 ? '+' : '−'}
-                    {formatCurrency(Math.abs(row.net))}
+                    {signed(row.net)}
                   </TableCell>
                 </TableRow>
               ))}
             </TableBody>
+            <TableFooter>
+              <TableRow>
+                <TableCell className="font-semibold">{t('cashflow.table.total')}</TableCell>
+                <TableCell className="text-end font-semibold tabular-nums">{formatCurrency(totals.income)}</TableCell>
+                <TableCell className="text-end font-semibold tabular-nums">{formatCurrency(totals.expenses)}</TableCell>
+                <TableCell
+                  className={cn(
+                    'text-end font-semibold tabular-nums',
+                    totals.net >= 0 ? 'text-success' : 'text-destructive',
+                  )}
+                >
+                  {signed(totals.net)}
+                </TableCell>
+              </TableRow>
+            </TableFooter>
           </Table>
         </div>
+      </ChartFrame>
+
+      <ChartFrame
+        title={t('cashflow.waterfall.title')}
+        hint={t('cashflow.waterfall.hint')}
+        loading={cashflowLoading}
+        isEmpty={!waterfallOption}
+        emptyMessage={t('cashflow.waterfall.empty')}
+        height={320}
+      >
+        {waterfallOption && <Chart option={waterfallOption} height={320} label={t('cashflow.waterfall.title')} />}
       </ChartFrame>
     </div>
   )

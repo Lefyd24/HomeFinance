@@ -117,7 +117,7 @@ export function ReportFilterBar({ filters }: { filters: ReportFilters }) {
         <div className="hidden flex-1 lg:block" />
 
         <p className="hidden text-xs text-muted-foreground tabular-nums lg:block">
-          {formatDate(filters.startDate)} — {formatDate(filters.endDate)}
+          {t('filters.rangeTo', { start: formatDate(filters.startDate), end: formatDate(filters.endDate) })}
         </p>
       </div>
     </div>

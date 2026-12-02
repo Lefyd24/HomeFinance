@@ -140,31 +140,18 @@ export const seriesHoverSafe = {
 /**
  * Item style for a polarity mark (a bar, a point, an area).
  *
- * Polarity is the one thing on a finance chart you should be able to read
- * before you read anything else, so gains and losses carry a soft halo in their
- * own hue on top of the (already saturated) `--chart-positive` /
- * `--chart-negative` fill. The glow is a shadow, not a second series, so it
- * costs nothing in layout and disappears cleanly on export.
+ * Polarity is carried by the saturated `--chart-positive` / `--chart-negative`
+ * fill alone. A shadow "halo" used to sit behind each mark; in the SVG renderer
+ * that is a per-element filter, and bars vanished when the filter was rebuilt on
+ * hover. A flat fill cannot do that, and the fill already carries the meaning.
  */
 export function polarityItemStyle(theme: ChartTheme, polarity: 'positive' | 'negative') {
-  const positive = polarity === 'positive'
-  return {
-    color: positive ? theme.positive : theme.negative,
-    shadowBlur: 12,
-    shadowColor: positive ? theme.positiveGlow : theme.negativeGlow,
-    shadowOffsetY: 1,
-  }
+  return { color: polarity === 'positive' ? theme.positive : theme.negative }
 }
 
-/** The same treatment for a line series, where the glow tracks the stroke. */
+/** The same treatment for a line series. */
 export function polarityLineStyle(theme: ChartTheme, polarity: 'positive' | 'negative') {
-  const positive = polarity === 'positive'
-  return {
-    color: positive ? theme.positive : theme.negative,
-    width: 2,
-    shadowBlur: 14,
-    shadowColor: positive ? theme.positiveGlow : theme.negativeGlow,
-  }
+  return { color: polarity === 'positive' ? theme.positive : theme.negative, width: 2 }
 }
 
 const noBlurState = {
@@ -208,7 +195,11 @@ export function normalizeChartOption(option: object): object {
 
   const series = opt.series?.map((entry) => ({
     ...entry,
+    // Hover feedback comes from the tooltip and axis pointer. Letting ECharts
+    // restyle the hovered mark is what made bars flicker out, so it is off
+    // unless a series opts back in with its own `emphasis`.
     emphasis: {
+      disabled: true,
       focus: 'none',
       scale: false,
       ...(entry.emphasis as Record<string, unknown> | undefined),

@@ -30,7 +30,8 @@
     "noAccounts": "No accounts yet",
     "noCategories": "No categories yet",
     "clearFilters": "Clear filters",
-    "clear": "Clear"
+    "clear": "Clear",
+    "rangeTo": "{{start}} to {{end}}"
   },
   "periodBand": {
     "eyebrow": "The period in one line",
@@ -40,7 +41,7 @@
       "moneyOut": "Money out",
       "net": "Net",
       "savingsRate": "Savings rate",
-      "noRate": "—"
+      "noRate": "-"
     },
     "delta": {
       "flatVsPrior": "Flat vs prior",
@@ -116,8 +117,9 @@
     },
     "ranked": {
       "title": "Where it went",
-      "hint": "Expense categories, largest first.",
-      "empty": "No categorised expenses in this range."
+      "hint": "Expense categories, largest first. Select a bar to see its transactions.",
+      "empty": "No categorised expenses in this range.",
+      "seeAll": "Open spending"
     },
     "savingsRate": {
       "title": "Savings rate by month",
@@ -134,11 +136,6 @@
       "tooltipDrewDown": "Drew down {{amount}}",
       "tooltipRunningTotal": "Running total {{amount}}"
     },
-    "balanceHistory": {
-      "title": "Balance history",
-      "hint": "Daily running balance per account. Total is the thick line.",
-      "empty": "No active accounts match this filter."
-    },
     "table": {
       "title": "Period by period",
       "hint": "The same numbers as a table, for when you need the exact figure.",
@@ -146,40 +143,76 @@
       "period": "Period",
       "moneyIn": "Money in",
       "moneyOut": "Money out",
-      "net": "Net"
+      "net": "Net",
+      "total": "Total"
+    },
+    "stats": {
+      "net": "Net over the period",
+      "netHint": "{{income}} in, {{expenses}} out",
+      "best": "Best period",
+      "worst": "Weakest period"
     }
   },
   "spending": {
     "byCategory": {
       "title": "Spending by category",
-      "hint": "Tile area is the share of total spend.",
+      "hint": "Tile area is the share of total spend. Select a tile or a row to list its transactions below.",
       "empty": "No categorised expenses in this range.",
-      "tooltipShare": "{{pct}}% of spend · {{count}} transactions"
+      "tooltipShare": "{{pct}}% of spend · {{count}} transactions",
+      "listLabel": "Spending categories"
     },
     "merchants": {
       "title": "Top 10 payees",
-      "hint": "Grouped by the description on each transaction.",
+      "hint": "Grouped by the description on each transaction. Select a payee to list its transactions below.",
       "empty": "No expenses in this range."
     },
     "weekday": {
       "title": "Your week",
       "hintDefault": "Spend split across the days of the week.",
-      "hintPeak": "{{day}} is your heaviest day — {{pct}}% of everything you spent in this range.",
+      "hintPeak": "{{day}} is your heaviest day: {{pct}}% of everything you spent in this range.",
       "empty": "No expenses in this range.",
       "tooltip": "{{day}}: {{amount}}"
     },
-    "mom": {
-      "title": "Month-on-month change",
-      "hint": "How each month's spend compares with the one before it.",
-      "empty": "Needs at least two months of expenses to compare.",
-      "tooltipSpent": "{{amount}} spent",
-      "tooltipChange": "{{arrow}} {{pct}}% on the month before"
+    "stats": {
+      "total": "Spent",
+      "totalHint_one": "Across {{count}} transaction",
+      "totalHint_other": "Across {{count}} transactions",
+      "perDay": "Average per day",
+      "perDayHint_one": "Over {{count}} day",
+      "perDayHint_other": "Over {{count}} days",
+      "largest": "Largest category",
+      "largestHint": "{{pct}}% of spend, {{amount}}",
+      "none": "None yet"
+    },
+    "drilldown": {
+      "title": "All expenses in this range",
+      "titleFor": "Transactions: {{name}}",
+      "hint": "Select a category or payee above to narrow this list.",
+      "hintSelected": "Nothing matches this selection in the current range.",
+      "summary_one": "{{count}} transaction, {{amount}} in total",
+      "summary_other": "{{count}} transactions, {{amount}} in total",
+      "showAll": "Show all",
+      "empty": "No expenses match this range and selection.",
+      "error": "The transactions could not be loaded.",
+      "retry": "Try again",
+      "date": "Date",
+      "description": "Description",
+      "category": "Category",
+      "account": "Account",
+      "amount": "Amount",
+      "noDescription": "No description",
+      "uncategorised": "Uncategorised",
+      "range": "{{first}} to {{last}} of {{total}}",
+      "pageOf": "{{page}} / {{pages}}",
+      "previous": "Previous page",
+      "next": "Next page"
     }
   },
   "budgets": {
     "empty": {
       "title": "No budgets to measure",
-      "description": "Create a budget and this tab will show how close each one is to its limit."
+      "description": "Create a budget and this tab will show how close each one is to its limit.",
+      "filtered": "No budget has spending in this range with these filters. Widen the range or clear a filter."
     },
     "summary": {
       "allComfortable": "Every budget is comfortably inside its limit.",
@@ -187,8 +220,7 @@
       "over_other": "{{count}} budgets are over the limit.",
       "tight_one": "{{count}} budget is close to the limit.",
       "tight_other": "{{count}} budgets are close to the limit.",
-      "description": "{{spent}} spent against {{limit}} budgeted, across {{count}} budget. Sorted by how much of each is used.",
-      "description_other": "{{spent}} spent against {{limit}} budgeted, across {{count}} budgets. Sorted by how much of each is used."
+      "description": "Spend inside the selected dates and filters against each limit, scaled to the length of the range. Sorted by how much of each is used."
     },
     "status": {
       "over": "Over",
@@ -198,6 +230,24 @@
     "row": {
       "spentOf": "{{spent}} of {{limit}} · {{pct}}%",
       "overLimit": "{{amount}} over the limit."
+    },
+    "error": {
+      "title": "Budgets could not be loaded",
+      "description": "Something went wrong fetching your budgets.",
+      "retry": "Try again"
+    },
+    "stats": {
+      "spent": "Spent",
+      "spentHint_one": "Across {{count}} budget",
+      "spentHint_other": "Across {{count}} budgets",
+      "allowed": "Allowed",
+      "allowedHint": "Limits scaled to {{start}} to {{end}}",
+      "left": "Left to spend",
+      "overBy": "Over by"
+    },
+    "filter": {
+      "label": "Show budgets by status",
+      "all": "All ({{count}})"
     }
   },
   "debt": {
@@ -206,13 +256,15 @@
       "description": "Add a debt and this tab will show payoff progress, interest cost, and which one to clear first."
     },
     "stats": {
-      "stillOwed": "Still owed",
+      "stillOwed": "Still owed today",
       "across_one": "Across {{count}} debt",
       "across_other": "Across {{count}} debts",
       "paidDown": "Paid down",
       "paidDownHint": "{{pct}}% of the original {{amount}}",
-      "interestPaid": "Interest paid so far",
-      "interestHint": "The part of your payments that bought nothing"
+      "interestPaid": "Interest paid in this range",
+      "interestHint": "The part of those payments that bought nothing",
+      "paidInPeriod": "Paid in this range",
+      "paidInPeriodHint": "Payments from {{start}} to {{end}}"
     },
     "recommendation": {
       "title": "Clear {{name}} first.",
@@ -220,11 +272,17 @@
     },
     "progress": {
       "title": "Payoff progress",
-      "description": "Ordered by interest rate — most expensive first.",
+      "description": "Ordered by interest rate, most expensive first. Balances are as of today.",
       "leftOf": "{{current}} left of {{original}}",
       "paidOff": "{{pct}}% paid off",
       "clearBy": " · clear by {{date}} at the current minimum payment",
-      "setMinimum": " · set a minimum payment to project a payoff date"
+      "setMinimum": " · set a minimum payment to project a payoff date",
+      "inPeriod": " · {{amount}} paid in this range"
+    },
+    "error": {
+      "title": "Debts could not be loaded",
+      "description": "Something went wrong fetching your debts.",
+      "retry": "Try again"
     }
   }
 }

@@ -4,15 +4,20 @@ import { useTranslation } from 'react-i18next'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 import { Chart, ChartFrame } from '../ChartFrame'
-import { baseAxisStyle, polarityItemStyle, tooltipStyle, useChartTheme, MAX_SERIES, seriesHoverSafe } from '../chartTheme'
+import { tooltipStyle, useChartTheme, MAX_SERIES } from '../chartTheme'
 import { formatCurrency } from '../../lib/format'
-import { getCategoryBreakdown, getSpendingMom, getTopMerchants, getWeekdayHeatmap } from '../reportsPageApi'
-import { formatPeriodLabel } from '../periodLabels'
+import { StatCard, StatStrip } from '../../ui/StatStrip'
+import { useMediaQuery } from '../../ui/useMediaQuery'
+import { getCategoryBreakdown, getTopMerchants, getWeekdayHeatmap } from '../reportsPageApi'
+import { DrilldownTransactions } from '../DrilldownTransactions'
 import type { ReportFilters } from '../useReportFilters'
 
 export function SpendingTab({ filters }: { filters: ReportFilters }) {
   const { t } = useTranslation('reports')
   const theme = useChartTheme()
+  // Tile labels become unreadable slivers on a phone, and the list beside the
+  // treemap carries every category with its amount and share, so phones get the list alone.
+  const showTreemap = useMediaQuery('(min-width: 1024px)')
 
   const { data: breakdown, isLoading: breakdownLoading } = useQuery({
     queryKey: ['reports', 'category-breakdown', filters.params],
@@ -26,27 +31,37 @@ export function SpendingTab({ filters }: { filters: ReportFilters }) {
     queryKey: ['reports', 'weekday-heatmap', filters.params],
     queryFn: () => getWeekdayHeatmap(filters.params),
   })
-  const { data: mom, isLoading: momLoading } = useQuery({
-    queryKey: ['reports', 'spending-mom', filters.params],
-    queryFn: () => getSpendingMom(filters.params),
-  })
+
+  const categories = useMemo(
+    () => [...(breakdown?.categories ?? [])].sort((a, b) => b.amount - a.amount),
+    [breakdown],
+  )
+  const totalSpent = categories.reduce((sum, row) => sum + row.amount, 0)
+  const totalCount = categories.reduce((sum, row) => sum + row.count, 0)
+  const windowDays =
+    Math.round(
+      (new Date(`${filters.endDate}T00:00:00`).getTime() -
+        new Date(`${filters.startDate}T00:00:00`).getTime()) /
+        86_400_000,
+    ) + 1
+  const selectedCategory = categories.find((row) => row.id === filters.drillCategoryId) ?? null
 
   /**
    * A treemap rather than a pie: area is far easier to compare than angle,
    * long category names fit inside their own tile, and the transaction count
-   * rides along in the same rectangle without a second chart.
+   * rides along in the same rectangle. Tiles select a category for the table
+   * below; the list beside it does the same job for keyboard users.
    */
   const treemapOption = useMemo(() => {
-    const rows = breakdown?.categories ?? []
-    if (rows.length === 0) return null
+    if (categories.length === 0) return null
 
-    const sorted = [...rows].sort((a, b) => b.amount - a.amount)
-    const head = sorted.slice(0, MAX_SERIES)
-    const tail = sorted.slice(MAX_SERIES)
+    const head = categories.slice(0, MAX_SERIES)
+    const tail = categories.slice(MAX_SERIES)
     const items = tail.length
       ? [
           ...head,
           {
+            id: null as number | null,
             name: t('series.otherCount', { count: tail.length }),
             amount: tail.reduce((sum, row) => sum + row.amount, 0),
             count: tail.reduce((sum, row) => sum + row.count, 0),
@@ -72,7 +87,6 @@ export function SpendingTab({ filters }: { filters: ReportFilters }) {
       series: [
         {
           type: 'treemap' as const,
-          ...seriesHoverSafe,
           roam: false,
           nodeClick: false,
           breadcrumb: { show: false },
@@ -94,170 +108,184 @@ export function SpendingTab({ filters }: { filters: ReportFilters }) {
             name: item.name,
             value: item.amount,
             count: item.count,
-            itemStyle: { color: theme.seriesColor(index) },
-          })),
-        },
-      ],
-    }
-  }, [breakdown, theme, t])
-
-  const merchantOption = useMemo(() => {
-    if (!merchants || merchants.labels.length === 0) return null
-    const ordered = merchants.labels
-      .map((name, index) => ({ name, value: merchants.data[index] ?? 0 }))
-      .sort((a, b) => a.value - b.value)
-
-    return {
-      tooltip: {
-        trigger: 'item' as const,
-        ...tooltipStyle(theme),
-        formatter: (params: { name: string; value: number }) =>
-          `${params.name}<br/><strong>${formatCurrency(params.value)}</strong>`,
-      },
-      grid: { left: 4, right: 76, top: 8, bottom: 8, containLabel: true },
-      xAxis: { type: 'value' as const, show: false },
-      yAxis: {
-        type: 'category' as const,
-        data: ordered.map((item) => item.name),
-        axisLine: { show: false },
-        axisTick: { show: false },
-        axisLabel: { color: theme.ink, fontSize: 12, width: 140, overflow: 'truncate' as const },
-      },
-      series: [
-        {
-          type: 'bar' as const,
-          ...seriesHoverSafe,
-          data: ordered.map((item) => item.value),
-          barMaxWidth: 16,
-          itemStyle: { color: theme.neutral, borderRadius: [0, 4, 4, 0] },
-          label: {
-            show: true,
-            position: 'right' as const,
-            color: theme.muted,
-            fontSize: 11,
-            formatter: (params: { value: number }) => formatCurrency(params.value),
-          },
-        },
-      ],
-    }
-  }, [merchants, theme])
-
-  /**
-   * Month-over-month change is polarity, so it diverges from a zero line:
-   * up is more spend, down is less. The arrow in each label carries the sign
-   * independently of the colour.
-   */
-  const momOption = useMemo(() => {
-    if (!mom || mom.labels.length < 2) return null
-    // The first month has nothing to compare against; the API reports it as 0.
-    const points = mom.labels.slice(1).map((label, index) => ({
-      label,
-      change: mom.changes[index + 1] ?? 0,
-      amount: mom.data[index + 1] ?? 0,
-    }))
-
-    return {
-      tooltip: {
-        trigger: 'axis' as const,
-        axisPointer: { type: 'shadow' as const },
-        ...tooltipStyle(theme),
-        formatter: (params: Array<{ dataIndex: number }>) => {
-          const point = points[params[0]?.dataIndex ?? 0]
-          const arrow = point.change >= 0 ? '▲' : '▼'
-          return [
-            `<strong>${formatPeriodLabel(point.label, t)}</strong>`,
-            t('spending.mom.tooltipSpent', { amount: formatCurrency(point.amount) }),
-            `<span style="opacity:.7">${t('spending.mom.tooltipChange', {
-              arrow,
-              pct: Math.abs(point.change).toFixed(1),
-            })}</span>`,
-          ].join('<br/>')
-        },
-      },
-      grid: { left: 4, right: 8, top: 16, bottom: 8, containLabel: true },
-      xAxis: {
-        type: 'category' as const,
-        data: points.map((point) => formatPeriodLabel(point.label, t)),
-        ...baseAxisStyle(theme),
-        splitLine: { show: false },
-      },
-      yAxis: {
-        type: 'value' as const,
-        ...baseAxisStyle(theme),
-        axisLine: { show: false },
-        axisLabel: { color: theme.muted, fontSize: 11, formatter: (value: number) => `${value}%` },
-      },
-      series: [
-        {
-          type: 'bar' as const,
-          ...seriesHoverSafe,
-          barMaxWidth: 26,
-          data: points.map((point) => ({
-            value: point.change,
+            categoryId: item.id,
             itemStyle: {
-              // More spend than last month is the unwelcome direction here.
-              ...polarityItemStyle(theme, point.change > 0 ? 'negative' : 'positive'),
-              borderRadius: point.change >= 0 ? [4, 4, 0, 0] : [0, 0, 4, 4],
-            },
-            label: {
-              show: true,
-              position: (point.change >= 0 ? 'top' : 'bottom') as 'top' | 'bottom',
-              color: theme.muted,
-              fontSize: 11,
-              formatter: `${point.change >= 0 ? '▲' : '▼'} ${Math.abs(point.change).toFixed(0)}%`,
+              color: theme.seriesColor(index),
+              ...(item.id !== null && item.id === filters.drillCategoryId
+                ? { borderColor: theme.ink, borderWidth: 3 }
+                : {}),
             },
           })),
-          markLine: {
-            silent: true,
-            symbol: 'none',
-            lineStyle: { color: theme.axis, width: 1 },
-            data: [{ yAxis: 0 }],
-            label: { show: false },
-          },
         },
       ],
     }
-  }, [mom, theme, t])
+  }, [categories, theme, t, filters.drillCategoryId])
+
+  const selectCategory = (data: Record<string, unknown>) => {
+    const id = data.categoryId
+    if (typeof id === 'number') filters.setDrill({ categoryId: id })
+  }
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-        <ChartFrame
-          title={t('spending.byCategory.title')}
-          hint={t('spending.byCategory.hint')}
-          loading={breakdownLoading}
-          isEmpty={!treemapOption}
-          emptyMessage={t('spending.byCategory.empty')}
-          height={340}
-        >
-          {treemapOption && <Chart option={treemapOption} height={340} />}
-        </ChartFrame>
+      <StatStrip className="xl:grid-cols-3">
+        <StatCard
+          label={t('spending.stats.total')}
+          value={breakdownLoading ? '…' : formatCurrency(totalSpent)}
+          hint={t('spending.stats.totalHint', { count: totalCount })}
+          tone="primary"
+        />
+        <StatCard
+          label={t('spending.stats.perDay')}
+          value={breakdownLoading ? '…' : formatCurrency(windowDays > 0 ? totalSpent / windowDays : 0)}
+          hint={t('spending.stats.perDayHint', { count: windowDays })}
+        />
+        <StatCard
+          label={t('spending.stats.largest')}
+          value={breakdownLoading ? '…' : (categories[0]?.name ?? t('spending.stats.none'))}
+          hint={
+            categories[0] && totalSpent > 0
+              ? t('spending.stats.largestHint', {
+                  pct: ((categories[0].amount / totalSpent) * 100).toFixed(0),
+                  amount: formatCurrency(categories[0].amount),
+                })
+              : undefined
+          }
+          className="max-xl:col-span-2"
+        />
+      </StatStrip>
 
+      <ChartFrame
+        title={t('spending.byCategory.title')}
+        hint={t('spending.byCategory.hint')}
+        loading={breakdownLoading}
+        isEmpty={!treemapOption}
+        emptyMessage={t('spending.byCategory.empty')}
+        height={340}
+      >
+        {treemapOption && (
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-5">
+            {showTreemap && (
+              <div className="lg:col-span-3">
+                <Chart
+                  option={treemapOption}
+                  height={340}
+                  onSelect={selectCategory}
+                  label={t('spending.byCategory.title')}
+                />
+              </div>
+            )}
+            <ul
+              className="flex max-h-[26rem] flex-col gap-0.5 overflow-y-auto lg:col-span-2 lg:max-h-[340px]"
+              aria-label={t('spending.byCategory.listLabel')}
+            >
+              {categories.map((row, index) => {
+                const active = row.id === filters.drillCategoryId
+                return (
+                  <li key={row.id}>
+                    <button
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => filters.setDrill(active ? null : { categoryId: row.id })}
+                      className={cn(
+                        'flex min-h-11 w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-start text-sm hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring',
+                        active && 'bg-accent font-semibold',
+                      )}
+                    >
+                      <span
+                        className="size-2.5 shrink-0 rounded-sm"
+                        style={{ backgroundColor: theme.seriesColor(index) }}
+                        aria-hidden
+                      />
+                      <span className="min-w-0 flex-1 truncate">{row.name}</span>
+                      <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                        {totalSpent > 0 ? `${((row.amount / totalSpent) * 100).toFixed(0)}%` : ''}
+                      </span>
+                      <span className="w-20 shrink-0 text-end tabular-nums">{formatCurrency(row.amount)}</span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        )}
+      </ChartFrame>
+
+      <DrilldownTransactions filters={filters} categoryName={selectedCategory?.name ?? null} />
+
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-5">
         <ChartFrame
+          className="h-auto xl:col-span-3"
           title={t('spending.merchants.title')}
           hint={t('spending.merchants.hint')}
           loading={merchantsLoading}
-          isEmpty={!merchantOption}
+          isEmpty={!merchants || merchants.labels.length === 0}
           emptyMessage={t('spending.merchants.empty')}
-          height={340}
+          height={300}
         >
-          {merchantOption && <Chart option={merchantOption} height={340} />}
+          <PayeeList
+            data={merchants}
+            selected={filters.drillMerchant}
+            onSelect={(name) => filters.setDrill(name === filters.drillMerchant ? null : { merchant: name })}
+          />
         </ChartFrame>
+
+        <div className="xl:col-span-2">
+          <WeekdayRhythm data={weekday} loading={weekdayLoading} />
+        </div>
       </div>
-
-      <WeekdayRhythm data={weekday} loading={weekdayLoading} />
-
-      <ChartFrame
-        title={t('spending.mom.title')}
-        hint={t('spending.mom.hint')}
-        loading={momLoading}
-        isEmpty={!momOption}
-        emptyMessage={t('spending.mom.empty')}
-        height={260}
-      >
-        {momOption && <Chart option={momOption} height={260} />}
-      </ChartFrame>
     </div>
+  )
+}
+
+/**
+ * Payees as a ranked list with an inline bar. A list of buttons rather than a
+ * chart, so every payee can be reached and chosen from the keyboard; the bar is
+ * scaled to the largest payee and the amount is printed beside it.
+ */
+function PayeeList({
+  data,
+  selected,
+  onSelect,
+}: {
+  data: { labels: string[]; data: number[] } | undefined
+  selected: string | null
+  onSelect: (name: string) => void
+}) {
+  const { t } = useTranslation('reports')
+  const rows = (data?.labels ?? []).map((name, index) => ({ name, value: data?.data[index] ?? 0 }))
+  const max = Math.max(...rows.map((row) => row.value), 0)
+
+  return (
+    <ol className="flex flex-col gap-0.5" aria-label={t('spending.merchants.title')}>
+      {rows.map((row) => {
+        const active = row.name === selected
+        return (
+          <li key={row.name}>
+            <button
+              type="button"
+              aria-pressed={active}
+              onClick={() => onSelect(row.name)}
+              className={cn(
+                'flex min-h-11 w-full flex-col justify-center gap-1 rounded-md px-2.5 py-1.5 text-start hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring',
+                active && 'bg-accent',
+              )}
+            >
+              <span className="flex items-baseline justify-between gap-3 text-sm">
+                <span className={cn('truncate', active && 'font-semibold')}>{row.name}</span>
+                <span className="shrink-0 tabular-nums">{formatCurrency(row.value)}</span>
+              </span>
+              <span className="h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden>
+                <span
+                  className="block h-full rounded-full bg-primary"
+                  style={{ width: `${max > 0 ? (row.value / max) * 100 : 0}%` }}
+                />
+              </span>
+            </button>
+          </li>
+        )
+      })}
+    </ol>
   )
 }
 
@@ -285,6 +313,7 @@ function WeekdayRhythm({
 
   return (
     <ChartFrame
+      className="h-auto"
       title={t('spending.weekday.title')}
       hint={
         peakDay && total > 0
@@ -311,8 +340,9 @@ function WeekdayRhythm({
             <Tooltip key={dayKey}>
               <TooltipTrigger asChild>
                 <div
+                  tabIndex={0}
                   className={cn(
-                    'flex flex-col items-center justify-center gap-1 rounded-lg border px-1 py-3 transition-transform hover:scale-[1.03]',
+                    'flex flex-col items-center justify-center gap-0.5 rounded-lg border px-1 py-2.5 focus-visible:outline-2 focus-visible:outline-ring',
                     isPeak ? 'border-foreground/25' : 'border-transparent',
                   )}
                   style={{
@@ -328,9 +358,9 @@ function WeekdayRhythm({
                   </span>
                   <span
                     className="text-[11px] tabular-nums"
-                    style={{ color: value > 0 && step >= 3 ? 'rgba(255,255,255,.85)' : theme.muted }}
+                    style={{ color: value > 0 && step >= 3 ? 'rgba(255,255,255,.9)' : theme.muted }}
                   >
-                    {total > 0 ? `${((value / total) * 100).toFixed(0)}%` : '—'}
+                    {total > 0 ? `${((value / total) * 100).toFixed(0)}%` : '-'}
                   </span>
                 </div>
               </TooltipTrigger>

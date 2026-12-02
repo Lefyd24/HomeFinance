@@ -1,14 +1,20 @@
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { AlertTriangle, CheckCircle2, CircleAlert } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { EmptyState } from '../../ui/EmptyState'
+import { StatCard, StatStrip } from '../../ui/StatStrip'
 import { cn } from '@/lib/utils'
-import { formatCurrency } from '../../lib/format'
+import { formatCurrency, formatDate } from '../../lib/format'
 import { getBudgetPerformance } from '../reportsPageApi'
+import type { ReportFilters } from '../useReportFilters'
 
 type Status = 'over' | 'tight' | 'ok'
+type StatusFilter = 'all' | Status
 
 function statusFor(pct: number): Status {
   if (pct > 100) return 'over'
@@ -16,17 +22,18 @@ function statusFor(pct: number): Status {
   return 'ok'
 }
 
-export function BudgetsTab() {
+type StatusMeta = Record<Status, { label: string; icon: typeof CheckCircle2; className: string }>
+
+export function BudgetsTab({ filters }: { filters: ReportFilters }) {
   const { t } = useTranslation('reports')
-  const { data, isLoading } = useQuery({
-    queryKey: ['reports', 'budget-performance'],
-    queryFn: getBudgetPerformance,
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
+
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: ['reports', 'budget-performance', filters.params],
+    queryFn: () => getBudgetPerformance(filters.params),
   })
 
-  const statusMeta: Record<
-    Status,
-    { label: string; icon: typeof CheckCircle2; className: string }
-  > = {
+  const statusMeta: StatusMeta = {
     over: { label: t('budgets.status.over'), icon: AlertTriangle, className: 'text-destructive' },
     tight: { label: t('budgets.status.tight'), icon: CircleAlert, className: 'text-warning' },
     ok: { label: t('budgets.status.ok'), icon: CheckCircle2, className: 'text-success' },
@@ -35,10 +42,26 @@ export function BudgetsTab() {
   if (isLoading) {
     return (
       <div className="flex flex-col gap-3">
+        <Skeleton className="h-24 w-full rounded-xl" />
         {[0, 1, 2, 3].map((index) => (
           <Skeleton key={index} className="h-20 w-full rounded-xl" />
         ))}
       </div>
+    )
+  }
+
+  if (isError) {
+    return (
+      <EmptyState
+        icon={AlertTriangle}
+        title={t('budgets.error.title')}
+        description={t('budgets.error.description')}
+        action={
+          <Button variant="outline" size="sm" className="max-sm:h-11" onClick={() => refetch()}>
+            {t('budgets.error.retry')}
+          </Button>
+        }
+      />
     )
   }
 
@@ -49,39 +72,73 @@ export function BudgetsTab() {
       <EmptyState
         icon={CircleAlert}
         title={t('budgets.empty.title')}
-        description={t('budgets.empty.description')}
+        description={filters.hasDimensionFilters ? t('budgets.empty.filtered') : t('budgets.empty.description')}
       />
     )
   }
 
-  const over = budgets.filter((budget) => budget.pct > 100)
-  const tight = budgets.filter((budget) => budget.pct >= 85 && budget.pct <= 100)
+  const counts: Record<Status, number> = { over: 0, tight: 0, ok: 0 }
+  for (const budget of budgets) counts[statusFor(budget.pct)] += 1
+
   const totalLimit = budgets.reduce((sum, budget) => sum + budget.limit, 0)
   const totalSpent = budgets.reduce((sum, budget) => sum + budget.spent, 0)
+  const remaining = totalLimit - totalSpent
+  const visible = statusFilter === 'all' ? budgets : budgets.filter((b) => statusFor(b.pct) === statusFilter)
 
   let summaryTitle = t('budgets.summary.allComfortable')
-  if (over.length > 0) {
-    summaryTitle = t('budgets.summary.over', { count: over.length })
-  } else if (tight.length > 0) {
-    summaryTitle = t('budgets.summary.tight', { count: tight.length })
-  }
+  if (counts.over > 0) summaryTitle = t('budgets.summary.over', { count: counts.over })
+  else if (counts.tight > 0) summaryTitle = t('budgets.summary.tight', { count: counts.tight })
 
   return (
     <div className="flex flex-col gap-4">
+      <StatStrip className="xl:grid-cols-3">
+        <StatCard
+          label={t('budgets.stats.spent')}
+          value={formatCurrency(totalSpent)}
+          hint={t('budgets.stats.spentHint', { count: budgets.length })}
+          tone="primary"
+        />
+        <StatCard
+          label={t('budgets.stats.allowed')}
+          value={formatCurrency(totalLimit)}
+          hint={t('budgets.stats.allowedHint', {
+            start: formatDate(filters.startDate),
+            end: formatDate(filters.endDate),
+          })}
+        />
+        <StatCard
+          label={remaining >= 0 ? t('budgets.stats.left') : t('budgets.stats.overBy')}
+          value={formatCurrency(Math.abs(remaining))}
+          tone={remaining >= 0 ? 'success' : 'destructive'}
+          className="max-xl:col-span-2"
+        />
+      </StatStrip>
+
       <Card>
         <CardHeader>
           <CardTitle className="text-base">{summaryTitle}</CardTitle>
-          <CardDescription>
-            {t('budgets.summary.description', {
-              spent: formatCurrency(totalSpent),
-              limit: formatCurrency(totalLimit),
-              count: budgets.length,
-            })}
-          </CardDescription>
+          <CardDescription>{t('budgets.summary.description')}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-5">
-          {budgets.map((budget) => (
-            <BudgetRow key={budget.name} {...budget} statusMeta={statusMeta} t={t} />
+          <ToggleGroup
+            type="single"
+            variant="outline"
+            size="sm"
+            value={statusFilter}
+            onValueChange={(value) => setStatusFilter((value || 'all') as StatusFilter)}
+            aria-label={t('budgets.filter.label')}
+            className="flex-wrap justify-start"
+          >
+            <ToggleGroupItem value="all" className="max-sm:h-11">{t('budgets.filter.all', { count: budgets.length })}</ToggleGroupItem>
+            {(['over', 'tight', 'ok'] as const).map((status) => (
+              <ToggleGroupItem key={status} value={status} disabled={counts[status] === 0} className="max-sm:h-11">
+                {statusMeta[status].label} ({counts[status]})
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+
+          {visible.map((budget) => (
+            <BudgetRow key={budget.id ?? budget.name} {...budget} statusMeta={statusMeta} t={t} />
           ))}
         </CardContent>
       </Card>
@@ -92,7 +149,7 @@ export function BudgetsTab() {
 /**
  * The bar is scaled so the limit always sits at the same place on every row,
  * with any overspend drawn past it. A bar that simply stops at 100% hides the
- * one number that matters most — by how much you went over.
+ * one number that matters most: by how much you went over.
  */
 function BudgetRow({
   name,
@@ -106,7 +163,7 @@ function BudgetRow({
   limit: number
   spent: number
   pct: number
-  statusMeta: Record<Status, { label: string; icon: typeof CheckCircle2; className: string }>
+  statusMeta: StatusMeta
   t: ReturnType<typeof useTranslation<'reports'>>['t']
 }) {
   const status = statusFor(pct)
@@ -122,10 +179,10 @@ function BudgetRow({
   return (
     <div>
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <div className="flex items-center gap-2 min-w-0">
-          <Icon className={cn('size-4 shrink-0', meta.className)} />
+        <div className="flex min-w-0 items-center gap-2">
+          <Icon className={cn('size-4 shrink-0', meta.className)} aria-hidden />
           <p className="truncate text-sm font-medium">{name}</p>
-          <span className={cn('text-xs font-medium shrink-0', meta.className)}>{meta.label}</span>
+          <span className={cn('shrink-0 text-xs font-medium', meta.className)}>{meta.label}</span>
         </div>
         <p className="text-xs tabular-nums text-muted-foreground">
           {t('budgets.row.spentOf', {
@@ -136,7 +193,14 @@ function BudgetRow({
         </p>
       </div>
 
-      <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-muted">
+      <div
+        className="relative h-2.5 w-full overflow-hidden rounded-full bg-muted"
+        role="progressbar"
+        aria-label={name}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(pct)}
+      >
         <div
           className={cn(
             'absolute inset-y-0 start-0 rounded-full',
