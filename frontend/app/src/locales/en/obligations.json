@@ -1,0 +1,151 @@
+{
+  "page": {
+    "title": "Owed",
+    "description": "What you owe people and what they owe you, by a date.",
+    "add": "Add"
+  },
+  "direction": {
+    "i_owe": "I owe",
+    "owed_to_me": "Owes me"
+  },
+  "totals": {
+    "iOwe": "You owe",
+    "owedToMe": "Owed to you",
+    "overdueHint_one": "{{count}} overdue",
+    "overdueHint_other": "{{count}} overdue",
+    "openHint_one": "{{count}} open",
+    "openHint_other": "{{count}} open",
+    "none": "Nothing open"
+  },
+  "tabs": {
+    "open": "Open",
+    "settled": "Settled",
+    "cancelled": "Cancelled"
+  },
+  "sections": {
+    "overdue": "Overdue",
+    "next7": "Next 7 days",
+    "later": "Later",
+    "undated": "No date",
+    "empty": "Nothing here."
+  },
+  "due": {
+    "overdue_one": "{{count}} day late",
+    "overdue_other": "{{count}} days late",
+    "today": "Due today",
+    "tomorrow": "Tomorrow",
+    "inDays_one": "In {{count}} day",
+    "inDays_other": "In {{count}} days",
+    "noDate": "No date",
+    "settledOn": "Settled {{date}}"
+  },
+  "row": {
+    "paidOf": "{{paid}} of {{total}} paid",
+    "direction": {
+      "i_owe": "You owe",
+      "owed_to_me": "Owes you"
+    },
+    "open": "Details for {{name}}"
+  },
+  "actions": {
+    "pay": "Pay",
+    "received": "Received",
+    "cancel": "Cancel it",
+    "reopen": "Reopen",
+    "more": "More actions"
+  },
+  "empty": {
+    "title": "Nothing owed",
+    "description": "Add amounts you owe someone, or that someone owes you, with a date, and get a reminder before it is due.",
+    "addFirst": "Add the first one"
+  },
+  "aria": {
+    "totals": "Totals",
+    "list": "Amounts owed"
+  },
+  "form": {
+    "titleCreate": "New amount owed",
+    "titleEdit": "Edit amount owed",
+    "description": "Money to pay or collect by a date.",
+    "none": "None",
+    "saving": "Saving…",
+    "save": "Save changes",
+    "add": "Add",
+    "fields": {
+      "direction": "Direction",
+      "toWhom": "To whom",
+      "fromWhom": "From whom",
+      "counterpartyPlaceholder": "e.g. Giorgos",
+      "amount": "Amount (€)",
+      "description": "What for",
+      "descriptionPlaceholder": "e.g. Concert tickets",
+      "dueDate": "Due by (optional)",
+      "category": "Category",
+      "remind": "Remind me",
+      "daysBefore": "Days before the due date",
+      "notes": "Notes",
+      "fromAccount": "Paid from",
+      "intoAccount": "Paid into",
+      "daysBeforeSuffix": "days before"
+    },
+    "validation": {
+      "counterpartyRequired": "Who is it with?",
+      "amountPositive": "Amount must be greater than 0"
+    },
+    "more": "Category and notes"
+  },
+  "settle": {
+    "titlePay": "Record a payment",
+    "titleReceive": "Record money received",
+    "descriptionPay": "Paying {{name}}. {{remaining}} left to pay.",
+    "descriptionReceive": "From {{name}}. {{remaining}} still owed to you.",
+    "amount": "Amount (€)",
+    "date": "Date",
+    "tooMuch": "That is more than the {{remaining}} left.",
+    "recordAs": "Record it as",
+    "modes": {
+      "create": "A new transaction",
+      "link": "An existing transaction (e.g. from bank sync)",
+      "none": "Just the payment, no transaction"
+    },
+    "fromAccount": "From account",
+    "intoAccount": "Into account",
+    "chooseAccount": "Choose an account",
+    "transaction": "Transaction",
+    "chooseTransaction": "Choose a transaction",
+    "submit": "Save",
+    "toastSettled": "Settled",
+    "toastPartial": "Payment recorded",
+    "toastRejected": "Couldn't record it: check the amount and account",
+    "toastError": "Couldn't record the payment"
+  },
+  "detail": {
+    "due": "due {{date}}",
+    "remaining": "{{amount}} left",
+    "payments": "Payments",
+    "noPayments": "No payments yet.",
+    "linked": "Linked to a transaction",
+    "notLinked": "No transaction",
+    "deletePayment": {
+      "title": "Delete this payment?",
+      "description": "The amount goes back to what is owed. A linked transaction stays in your ledger.",
+      "confirmLabel": "Delete payment"
+    }
+  },
+  "deleteConfirm": {
+    "title": "Delete \"{{name}}\"?",
+    "description": "This removes it and its payment records. Transactions already recorded stay in your ledger.",
+    "confirmLabel": "Delete"
+  },
+  "toast": {
+    "created": "Added",
+    "updated": "Saved",
+    "createError": "Couldn't add it",
+    "updateError": "Couldn't save",
+    "deleted": "Deleted",
+    "deleteError": "Couldn't delete",
+    "cancelled": "Cancelled",
+    "reopened": "Reopened",
+    "paymentDeleted": "Payment deleted"
+  }
+}

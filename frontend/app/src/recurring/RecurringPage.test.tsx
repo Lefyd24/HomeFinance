@@ -213,4 +213,27 @@ describe('RecurringPage', () => {
       }),
     ).toBeInTheDocument()
   })
+
+  it('shows a payment covered by credit and records it in one tap', async () => {
+    mockLookups()
+    const user = userEvent.setup()
+    vi.spyOn(recurringApi, 'listRecurringExpenses').mockResolvedValue([
+      expense({ id: 5, name: 'Gym', amount: 20, credit_balance: 22, amount_due: 0 }),
+    ])
+    const record = vi.spyOn(recurringApi, 'recordRecurringPayment').mockResolvedValue({
+      id: 1,
+      recurring_expense_id: 5,
+      user_id: 1,
+      amount: 0,
+      payment_date: '2026-08-01',
+      transaction_id: null,
+      notes: null,
+      created_at: '',
+    })
+    renderPage()
+    expect(await screen.findByText('Covered')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Mark as covered' }))
+    expect(record).toHaveBeenCalledWith(5, expect.objectContaining({ amount: 0 }))
+  })
 })
+

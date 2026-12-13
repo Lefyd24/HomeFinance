@@ -27,6 +27,7 @@ from app.routers import (
     investor_profile,
     legal,
     notifications,
+    obligations,
     recurring_expenses,
     reports,
     rules,
@@ -246,6 +247,7 @@ app.include_router(goals.router, prefix="/api")
 app.include_router(debts.router, prefix="/api")
 app.include_router(advisor.router, prefix="/api")
 app.include_router(recurring_expenses.router, prefix="/api")
+app.include_router(obligations.router, prefix="/api")
 app.include_router(investment_performance.router, prefix="/api")
 app.include_router(investments.router, prefix="/api")
 app.include_router(investor_profile.router, prefix="/api")

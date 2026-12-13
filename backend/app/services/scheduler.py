@@ -39,6 +39,7 @@ def evaluate_for_user(db, user, app_settings):
     notifs = []
     notifs += ns.due_recurring(db, user, today, default_days)
     notifs += ns.due_debts(db, user, today, default_days)
+    notifs += ns.due_obligations(db, user, today, default_days)
     notifs += ns.balance_breaches(db, user)
     notifs += ns.budget_breaches(db, user, today)
     notifs += ns.investment_return_breaches(db, user)

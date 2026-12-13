@@ -155,6 +155,29 @@ def debt_due(
     return html_out, text_out
 
 
+def obligation_due(
+    title: str, counterparty: str, direction: str, amount: float, due_date: str,
+    days_until_due: int,
+) -> tuple[str, str]:
+    when = (
+        "today"
+        if days_until_due == 0
+        else (
+            f"in {days_until_due} day{'s' if days_until_due != 1 else ''}"
+            if days_until_due > 0
+            else f"{abs(days_until_due)} day(s) ago"
+        )
+    )
+    if direction == "i_owe":
+        line = f"You owe {counterparty} €{amount:,.2f}, due {when}."
+    else:
+        line = f"{counterparty} owes you €{amount:,.2f}, due {when}."
+    body = _p(line) + _stats_table([("Left to settle", f"€{amount:,.2f}"), ("Due date", due_date)])
+    html_out = _wrap(title, body, line)
+    text_out = f"{title}\n\n{line}\nDue date: {due_date}"
+    return html_out, text_out
+
+
 def balance_below(
     account_name: str, balance: float, threshold: float
 ) -> tuple[str, str]:

@@ -23,6 +23,7 @@ import adminEn from '../locales/en/admin.json'
 import bankSyncEn from '../locales/en/bankSync.json'
 import rulesEn from '../locales/en/rules.json'
 import trackersEn from '../locales/en/trackers.json'
+import obligationsEn from '../locales/en/obligations.json'
 import validationEn from '../locales/en/validation.json'
 
 import commonEl from '../locales/el/common.json'
@@ -46,6 +47,7 @@ import adminEl from '../locales/el/admin.json'
 import bankSyncEl from '../locales/el/bankSync.json'
 import rulesEl from '../locales/el/rules.json'
 import trackersEl from '../locales/el/trackers.json'
+import obligationsEl from '../locales/el/obligations.json'
 import validationEl from '../locales/el/validation.json'
 
 export const defaultNS = 'common'
@@ -73,6 +75,7 @@ export const resources = {
     bankSync: bankSyncEn,
     rules: rulesEn,
     trackers: trackersEn,
+    obligations: obligationsEn,
     validation: validationEn,
   },
   el: {
@@ -97,6 +100,7 @@ export const resources = {
     bankSync: bankSyncEl,
     rules: rulesEl,
     trackers: trackersEl,
+    obligations: obligationsEl,
     validation: validationEl,
   },
 } as const

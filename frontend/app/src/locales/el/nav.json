@@ -27,7 +27,8 @@
     "investmentsOverview": "Επισκόπηση",
     "backtest": "Δοκιμή σεναρίου",
     "scenarioLibrary": "Σενάρια",
-    "technicalAnalysis": "Τεχνική ανάλυση"
+    "technicalAnalysis": "Τεχνική ανάλυση",
+    "obligations": "Οφειλές"
   },
   "groups": {
     "overview": "ΕΠΙΣΚΟΠΗΣΗ",

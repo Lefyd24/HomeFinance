@@ -51,13 +51,14 @@ import { PageContainer } from '../ui/PageContainer'
 import { PageHeader, PageHeaderActionLabel } from '../ui/PageHeader'
 import { useConfirm } from '../ui/useConfirm'
 import { Amount, CategoryChip } from '../ui/money'
-import { formatCurrency, formatDate } from '../lib/format'
+import { formatCurrency, formatDate, todayIsoDate } from '../lib/format'
 import { cn } from '@/lib/utils'
 import { useAccounts } from '../accounts/useAccounts'
 import { useCategories } from '../categories/useCategories'
 import {
   useDeleteRecurringExpense,
   useDeleteRecurringPayment,
+  useRecordRecurringPayment,
   useLinkedTransactions,
   useRecurringExpenses,
   useSetRecurringActive,
@@ -65,7 +66,7 @@ import {
 import { RecurringFormDialog } from './RecurringFormDialog'
 import { MarkPaidDialog } from './MarkPaidDialog'
 import { RecurringPaymentEditDialog } from './RecurringPaymentEditDialog'
-import type { LinkedTransactionRow, RecurringExpense } from './recurringApi'
+import { amountDue, type LinkedTransactionRow, type RecurringExpense } from './recurringApi'
 import {
   cadenceLabel,
   daysUntilDue,
@@ -79,6 +80,11 @@ type View = 'all' | 'expense' | 'income' | 'paused'
 function parseLocalDate(iso: string): Date {
   const [y, m, d] = iso.split('-').map(Number)
   return new Date(y, (m ?? 1) - 1, d ?? 1)
+}
+
+/** The next payment is paid in full by credit from earlier overpayments. */
+function isCoveredByCredit(expense: RecurringExpense): boolean {
+  return amountDue(expense) <= 0 && (expense.credit_balance ?? 0) > 0
 }
 
 /** What this line costs per month, whatever cadence it runs on. */
@@ -145,10 +151,10 @@ export function RecurringPage() {
   const totals = useMemo(() => {
     const due30 = active
       .filter((e) => daysUntilDue(e) <= 30)
-      .reduce((sum, e) => sum + e.amount, 0)
+      .reduce((sum, e) => sum + amountDue(e), 0)
     const overdueTotal = active
       .filter((e) => isOverdue(e))
-      .reduce((sum, e) => sum + e.amount, 0)
+      .reduce((sum, e) => sum + amountDue(e), 0)
     const monthly = active
       .filter((e) => flowOf(e) === 'expense')
       .reduce((sum, e) => sum + monthlyEquivalent(e), 0)
@@ -169,7 +175,29 @@ export function RecurringPage() {
     setFormOpen(true)
   }
 
+  const recordPayment = useRecordRecurringPayment()
+
+  /**
+   * A payment fully covered by credit needs no amount, account or
+   * transaction: one tap records it and moves the due date on.
+   */
+  const markCovered = async (expense: RecurringExpense) => {
+    try {
+      await recordPayment.mutateAsync({
+        id: expense.id,
+        input: { amount: 0, payment_date: todayIsoDate() },
+      })
+      toast.success(t('toast.covered', { name: expense.name }))
+    } catch {
+      toast.error(t('markPaid.toastError'))
+    }
+  }
+
   const openPay = (expense: RecurringExpense) => {
+    if (isCoveredByCredit(expense)) {
+      void markCovered(expense)
+      return
+    }
     setPaying(expense)
     setPayOpen(true)
   }
@@ -318,7 +346,7 @@ export function RecurringPage() {
                     </Badge>
                     <span className="h-px flex-1" />
                     <span className="text-xs font-semibold tabular-nums text-foreground">
-                      {formatCurrency(section.items.reduce((sum, e) => sum + e.amount, 0))}
+                      {formatCurrency(section.items.reduce((sum, e) => sum + amountDue(e), 0))}
                     </span>
                   </div>
 
@@ -358,6 +386,15 @@ export function RecurringPage() {
               {detailExpense
                 ? `${cadenceLabel(detailExpense, t)} · ${formatCurrency(detailExpense.amount)}`
                 : t('detail.fallbackDescription')}
+              {detailExpense && (detailExpense.credit_balance ?? 0) > 0 && (
+                <span className="mt-1 block text-flow-in">
+                  {t('credit.dueAfterCredit', {
+                    due: formatCurrency(amountDue(detailExpense)),
+                    full: formatCurrency(detailExpense.amount),
+                    credit: formatCurrency(detailExpense.credit_balance ?? 0),
+                  })}
+                </span>
+              )}
             </SheetDescription>
           </SheetHeader>
 
@@ -432,7 +469,11 @@ export function RecurringPage() {
                             )}
                           </TableCell>
                           <TableCell className="min-w-0">
-                            <p className="truncate font-medium">{row.description || '—'}</p>
+                            <p className="truncate font-medium">
+                              {row.amount === 0 && (row.credit_used ?? 0) > 0 && !row.transaction_id
+                                ? t('detail.coveredByCredit')
+                                : row.description || '—'}
+                            </p>
                             <div className="mt-0.5 flex flex-wrap items-center gap-2">
                               {row.account_name && (
                                 <span className="text-xs text-muted-foreground">
@@ -445,9 +486,16 @@ export function RecurringPage() {
                                   color={row.category_color}
                                 />
                               )}
-                              {!row.transaction_id && (
+                              {!row.transaction_id && row.amount > 0 && (
                                 <span className="text-xs text-muted-foreground">
                                   {t('detail.paymentOnly')}
+                                </span>
+                              )}
+                              {(row.credit_added ?? 0) > 0 && (
+                                <span className="text-xs font-medium text-flow-in">
+                                  {t('detail.creditAdded', {
+                                    amount: formatCurrency(row.credit_added ?? 0),
+                                  })}
                                 </span>
                               )}
                             </div>
@@ -502,7 +550,7 @@ export function RecurringPage() {
             )}
             {detailExpense?.is_active && (
               <Button size="sm" onClick={() => openPay(detailExpense)}>
-                {t('actions.markPaid')}
+                {isCoveredByCredit(detailExpense) ? t('actions.markCovered') : t('actions.markPaid')}
               </Button>
             )}
             {detailExpense && (
@@ -597,6 +645,7 @@ function RecurringRow({
 }) {
   const { t } = useTranslation(['recurring', 'common'])
   const overdue = expense.is_active && isOverdue(expense)
+  const covered = expense.is_active && isCoveredByCredit(expense)
   const paused = !expense.is_active
 
   return (
@@ -630,6 +679,11 @@ function RecurringRow({
                 className="hidden sm:inline-flex"
               />
             )}
+            {(expense.credit_balance ?? 0) > 0 && (
+              <Badge variant="secondary" className="shrink-0 text-flow-in">
+                {t('credit.badge', { amount: formatCurrency(expense.credit_balance ?? 0) })}
+              </Badge>
+            )}
           </span>
           <span className="mt-0.5 hidden truncate text-xs text-muted-foreground sm:block">{meta}</span>
         </span>
@@ -644,13 +698,19 @@ function RecurringRow({
         </span>
 
         <span className="w-20 shrink-0 text-end sm:w-24">
-          <Amount
-            value={expense.amount}
-            flow={paused ? undefined : flow === 'income' ? 'in' : 'out'}
-            muted={paused}
-            signed={false}
-            className="text-sm font-semibold"
-          />
+          {covered ? (
+            <span className="text-[0.7rem] font-medium leading-tight text-flow-in sm:text-xs">
+              {t('credit.covered')}
+            </span>
+          ) : (
+            <Amount
+              value={amountDue(expense)}
+              flow={paused ? undefined : flow === 'income' ? 'in' : 'out'}
+              muted={paused}
+              signed={false}
+              className="text-sm font-semibold"
+            />
+          )}
         </span>
       </button>
 
@@ -668,7 +728,7 @@ function RecurringRow({
               strokeWidth={2}
               data-icon="inline-start"
             />
-            {t('actions.markPaid')}
+            {covered ? t('actions.markCovered') : t('actions.markPaid')}
           </Button>
         ) : (
           <Button size="sm" variant="outline" onClick={onToggleActive} className="hidden sm:inline-flex">

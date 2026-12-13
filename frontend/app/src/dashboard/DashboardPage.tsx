@@ -22,7 +22,13 @@ import { useGoals } from '../goals/useGoals'
 import { useInvestmentAccounts } from '../investments/useInvestments'
 import { useTransactions } from '../transactions/useTransactions'
 import { queryKeys } from '../lib/queryKeys'
-import { formatBalance, formatCurrency, formatDate, currentMonthRange } from '../lib/format'
+import {
+  formatBalance,
+  formatCurrency,
+  formatDate,
+  currentMonthRange,
+  localDate,
+} from '../lib/format'
 import { PageContainer } from '../ui/PageContainer'
 import { PageHeader } from '../ui/PageHeader'
 import { ProgressBar, progressVariantForPercent } from '../ui/ProgressBar'
@@ -48,6 +54,7 @@ import {
   type UpcomingRecurringPayment,
 } from '../recurring/recurringApi'
 import { SpendingChart } from './SpendingChart'
+import { useObligations } from '../obligations/useObligations'
 import type { Account, AccountType } from '../accounts/accountsApi'
 import { AccountIcon, getAccountTypeMeta } from '../accounts/bankIcons'
 import type { InvestmentAccount } from '../investments/investmentsApi'
@@ -73,12 +80,7 @@ function Panel({
 }) {
   const { t } = useTranslation('dashboard')
   return (
-    <section
-      className={cn(
-        'glass-panel flex min-w-0 flex-col rounded-xl border',
-        className,
-      )}
-    >
+    <section className={cn('glass-panel flex min-w-0 flex-col rounded-xl border', className)}>
       <header className="flex items-center gap-2.5 border-b border-border px-4 py-3">
         <HugeiconsIcon
           icon={icon}
@@ -111,8 +113,7 @@ function EmptyLine({ children }: { children: ReactNode }) {
  * lets `AccountRow` pick the right destination and subtitle per row.
  */
 type DashboardAccountItem =
-  | { kind: 'account'; account: Account }
-  | { kind: 'investment'; account: InvestmentAccount }
+  { kind: 'account'; account: Account } | { kind: 'investment'; account: InvestmentAccount }
 
 function itemKey(item: DashboardAccountItem): string {
   return item.kind === 'account' ? `acc-${item.account.id}` : `inv-${item.account.id}`
@@ -172,6 +173,8 @@ export function DashboardPage() {
     queryFn: () => listUpcomingRecurringPayments(15),
   })
 
+  const { data: obligations, isLoading: obligationsLoading } = useObligations()
+
   const totalIncome = monthCashflow?.income.reduce((a, b) => a + b, 0) ?? 0
   const totalExpenses = monthCashflow?.expenses.reduce((a, b) => a + b, 0) ?? 0
   const netSaved = totalIncome - totalExpenses
@@ -208,22 +211,36 @@ export function DashboardPage() {
           daysUntil: d.days_until_due,
           isOverdue: d.is_overdue,
           type: 'debt' as const,
+          incoming: false,
         })),
         ...(upcomingRecurring ?? []).map((r: UpcomingRecurringPayment) => ({
-          // eslint-disable-next-line react-hooks/purity
-          id: `recurring-${r.id}-${Math.random().toString(36).slice(2, 8)}`,
+          id: `recurring-${r.recurring_expense_id}`,
           name: r.name,
           amount: r.amount,
           dueDate: r.due_date,
           daysUntil: r.days_until_due,
           isOverdue: r.is_overdue,
           type: 'recurring' as const,
+          incoming: false,
         })),
+        ...(obligations ?? [])
+          .filter((o) => o.status === 'open' && o.days_until_due != null && o.days_until_due <= 30)
+          .map((o) => ({
+            id: `obligation-${o.id}`,
+            name: o.counterparty,
+            amount: o.remaining_amount,
+            dueDate: o.due_date!,
+            daysUntil: o.days_until_due!,
+            isOverdue: o.is_overdue,
+            type: 'obligation' as const,
+            incoming: o.direction === 'owed_to_me',
+          })),
       ].sort((a, b) => a.daysUntil - b.daysUntil),
-    [upcomingDebts, upcomingRecurring],
+    [upcomingDebts, upcomingRecurring, obligations],
   )
 
-  const upcomingTotal = upcomingPayments.reduce((sum, p) => sum + p.amount, 0)
+  // Money going out; what others owe you is shown but not counted here.
+  const upcomingTotal = upcomingPayments.reduce((sum, p) => sum + (p.incoming ? 0 : p.amount), 0)
 
   // Three categories a household actually thinks in, not the five account
   // types the schema stores: checking/cash/credit read as one "spending
@@ -329,7 +346,7 @@ export function DashboardPage() {
       key="due"
       title={t('due.title')}
       hint={
-        debtsLoading || recurringLoading
+        debtsLoading || recurringLoading || obligationsLoading
           ? undefined
           : upcomingPayments.length === 0
             ? t('due.hintEmpty')
@@ -341,7 +358,7 @@ export function DashboardPage() {
       icon={AlarmClockIcon}
       to="/recurring"
     >
-      {debtsLoading || recurringLoading ? (
+      {debtsLoading || recurringLoading || obligationsLoading ? (
         <div className="flex flex-col gap-3">
           {[1, 2, 3, 4].map((i) => (
             <Skeleton key={i} className="h-10 w-full" />
@@ -356,8 +373,12 @@ export function DashboardPage() {
               key={payment.id}
               className={cn(
                 'flex items-center justify-between gap-3 border-b border-border/60 py-2 ps-2.5 last:border-b-0',
-                
-                payment.isOverdue ? 'border-s-destructive' : 'border-s-flow-out',
+
+                payment.isOverdue
+                  ? 'border-s-destructive'
+                  : payment.incoming
+                    ? 'border-s-flow-in'
+                    : 'border-s-flow-out',
               )}
             >
               <div className="min-w-0">
@@ -368,12 +389,22 @@ export function DashboardPage() {
                   ) : payment.daysUntil === 0 ? (
                     t('due.dueToday')
                   ) : (
-                    `${t('due.inDays', { count: payment.daysUntil })} · ${formatDate(payment.dueDate)}`
+                    `${t('due.inDays', { count: payment.daysUntil })} · ${formatDate(localDate(payment.dueDate))}`
                   )}
                 </p>
               </div>
               <div className="shrink-0 text-end">
-                <Amount value={payment.amount} flow="out" signed={false} className="text-sm" />
+                {payment.amount > 0 ? (
+                  <Amount
+                    value={payment.amount}
+                    flow={payment.incoming ? 'in' : 'out'}
+                    signed={false}
+                    className="text-sm"
+                  />
+                ) : (
+                  // Nothing to pay: an earlier overpayment covers this one.
+                  <span className="text-xs font-medium text-flow-in">{t('due.covered')}</span>
+                )}
                 <p className="text-[0.65rem] uppercase tracking-wide text-muted-foreground">
                   {t(`due.types.${payment.type}`)}
                 </p>
@@ -546,22 +577,14 @@ export function DashboardPage() {
 
   return (
     <PageContainer wide className="flex flex-col gap-5">
-      <PageHeader
-        title={t('title')}
-        description={t('subtitle')}
-        className="mb-0"
-      />
+      <PageHeader title={t('title')} description={t('subtitle')} className="mb-0" />
 
       {ailingConnections.length > 0 && (
         <Link
           to="/connections"
           className="flex items-start gap-2.5 rounded-2xl bg-warning/10 p-4 text-sm text-warning transition-colors hover:bg-warning/15"
         >
-          <HugeiconsIcon
-            icon={Alert01Icon}
-            strokeWidth={2}
-            className="mt-0.5 size-4 shrink-0"
-          />
+          <HugeiconsIcon icon={Alert01Icon} strokeWidth={2} className="mt-0.5 size-4 shrink-0" />
           <span>
             <span className="font-medium">
               {t('bankAlert.title', {
@@ -581,10 +604,14 @@ export function DashboardPage() {
       >
         <div className="flex flex-col gap-5 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-x-8">
           <div>
-            <p className={`text-[0.65rem] font-semibold uppercase tracking-[0.14em] ${isDesktop ? 'text-white' : 'text-muted-foreground'}`}>
+            <p
+              className={`text-[0.65rem] font-semibold uppercase tracking-[0.14em] ${isDesktop ? 'text-white' : 'text-muted-foreground'}`}
+            >
               {t('summary.totalBalance')}
             </p>
-            <p className={`mt-1 font-heading text-3xl font-bold tabular-nums tracking-tight sm:text-4xl ${isDesktop ? 'text-white' : 'text-muted-foreground'}`}>
+            <p
+              className={`mt-1 font-heading text-3xl font-bold tabular-nums tracking-tight sm:text-4xl ${isDesktop ? 'text-white' : 'text-muted-foreground'}`}
+            >
               {accountsLoading ? '…' : formatBalance(totalBalance, undefined, balancesHidden)}
             </p>
             <p className={`mt-0.5 text-xs ${isDesktop ? 'text-white' : 'text-muted-foreground'}`}>
@@ -714,4 +741,3 @@ function AccountRow({ item }: { item: DashboardAccountItem }) {
     </Item>
   )
 }
-

@@ -7,7 +7,9 @@ from sqlalchemy.orm import Session
 
 from app.models import Transaction, Account, Category, Debt, DebtPayment
 from app.models.recurring_expense import RecurringExpense, RecurringExpensePayment
+from app.models.obligation import ObligationPayment
 from app.models.tracker import TrackerTransaction
+from app.services.obligation_service import reopen_if_unsettled
 from app.schemas import TransactionCreate, TransactionUpdate
 from app.services.reimbursement_service import ReimbursementService
 
@@ -362,9 +364,26 @@ class TransactionService:
                         expense.recurrence_interval,
                         expense.recurrence_unit,
                     )
+                    expense.revert_payment_credit(recurring_payment)
                 db.delete(recurring_payment)
             else:
                 recurring_payment.transaction_id = None
+
+        obligation_payment = (
+            db.query(ObligationPayment)
+            .filter(ObligationPayment.transaction_id == transaction.id)
+            .first()
+        )
+        if obligation_payment:
+            if affect_linked:
+                obligation = obligation_payment.obligation
+                db.delete(obligation_payment)
+                db.flush()
+                if obligation is not None:
+                    db.refresh(obligation)
+                    reopen_if_unsettled(obligation)
+            else:
+                obligation_payment.transaction_id = None
 
         # Tracker membership is only a tag on the transaction — the tracker
         # itself survives, it just loses this row from its total.
