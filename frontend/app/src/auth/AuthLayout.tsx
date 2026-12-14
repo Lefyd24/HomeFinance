@@ -109,10 +109,7 @@ export function BrandPanelTrust({ children }: { children: ReactNode }) {
   )
 }
 
-/** Auth form field wrapper: a solid, high-contrast well against the flat page canvas. */
+/** Auth form field wrapper: the app's standard field, one size up for a full-page form. */
 export function authFieldClass(hasError?: boolean) {
-  return cn(
-    'h-11 w-full items-center rounded-lg border bg-muted dark:bg-muted/70 transition-colors',
-    hasError ? 'border-destructive' : 'border-border',
-  )
+  return cn('h-11 w-full', hasError && 'border-destructive ring-3 ring-destructive/15')
 }

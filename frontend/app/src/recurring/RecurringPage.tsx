@@ -53,6 +53,7 @@ import { useConfirm } from '../ui/useConfirm'
 import { Amount, CategoryChip } from '../ui/money'
 import { formatCurrency, formatDate, todayIsoDate } from '../lib/format'
 import { cn } from '@/lib/utils'
+import { Panel, PanelHeader, PanelList } from '@/ui/Panel'
 import { useAccounts } from '../accounts/useAccounts'
 import { useCategories } from '../categories/useCategories'
 import {
@@ -326,31 +327,24 @@ export function RecurringPage() {
 
           <section aria-label={t('aria.schedule')} className="flex flex-col gap-5">
             {sections.length === 0 ? (
-              <div className="glass-panel rounded-xl border px-4 py-10 text-center">
+              <Panel className="px-4 py-10 text-center">
                 <p className="text-sm text-muted-foreground">{t('sections.empty')}</p>
-              </div>
+              </Panel>
             ) : (
               sections.map((section) => (
-                <div key={section.key} className="glass-panel overflow-hidden rounded-xl border">
-                  <div className="glass-inset-header flex items-baseline gap-3 border-b px-4 py-2.5">
-                    <h2
-                      className={cn(
-                        'text-xs font-semibold uppercase tracking-[0.14em]',
-                        section.urgent ? 'text-destructive' : 'text-muted-foreground',
-                      )}
-                    >
-                      {section.label}
-                    </h2>
-                    <Badge variant="secondary">
-                      {section.items.length}
-                    </Badge>
-                    <span className="h-px flex-1" />
-                    <span className="text-xs font-semibold tabular-nums text-foreground">
-                      {formatCurrency(section.items.reduce((sum, e) => sum + amountDue(e), 0))}
-                    </span>
-                  </div>
+                <Panel key={section.key}>
+                  <PanelHeader
+                    title={section.label}
+                    count={section.items.length}
+                    tone={section.urgent ? 'urgent' : 'default'}
+                    action={
+                      <span className="text-xs font-semibold tabular-nums text-foreground">
+                        {formatCurrency(section.items.reduce((sum, e) => sum + amountDue(e), 0))}
+                      </span>
+                    }
+                  />
 
-                  <ul className="divide-y divide-border/60">
+                  <PanelList>
                     {section.items.map((expense) => (
                       <RecurringRow
                         key={expense.id}
@@ -370,8 +364,8 @@ export function RecurringPage() {
                         onDelete={() => handleDelete(expense)}
                       />
                     ))}
-                  </ul>
-                </div>
+                  </PanelList>
+                </Panel>
               ))
             )}
           </section>
@@ -379,8 +373,8 @@ export function RecurringPage() {
       )}
 
       <Sheet open={detailId != null} onOpenChange={(open) => !open && setDetailId(null)}>
-        <SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-lg">
-          <SheetHeader className="border-b">
+        <SheetContent side="right" size="lg">
+          <SheetHeader>
             <SheetTitle>{detailExpense?.name ?? t('detail.fallbackTitle')}</SheetTitle>
             <SheetDescription>
               {detailExpense
@@ -398,7 +392,7 @@ export function RecurringPage() {
             </SheetDescription>
           </SheetHeader>
 
-          <div className="flex-1 overflow-y-auto">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
             {linkedQuery.isLoading ? (
               <div className="flex flex-col gap-3 p-4">
                 <Skeleton className="h-16 w-full" />
@@ -410,7 +404,7 @@ export function RecurringPage() {
               <>
                 <div className="glass-panel mx-4 mt-4 grid grid-cols-3 gap-3 rounded-xl border px-4 py-4">
                   <div>
-                    <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                    <p className="eyebrow">
                       {t('detail.stats.totalPaid')}
                     </p>
                     <p className="mt-1 font-heading font-semibold tabular-nums">
@@ -418,7 +412,7 @@ export function RecurringPage() {
                     </p>
                   </div>
                   <div>
-                    <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                    <p className="eyebrow">
                       {t('detail.stats.payments')}
                     </p>
                     <p className="mt-1 font-heading font-semibold tabular-nums">
@@ -426,7 +420,7 @@ export function RecurringPage() {
                     </p>
                   </div>
                   <div>
-                    <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                    <p className="eyebrow">
                       {t('detail.stats.lastPayment')}
                     </p>
                     <p className="mt-1 text-sm font-medium tabular-nums">
@@ -541,7 +535,7 @@ export function RecurringPage() {
             )}
           </div>
 
-          <SheetFooter className="flex-row justify-end gap-2 border-t">
+          <SheetFooter className="flex-row justify-end">
             {detailExpense && !detailExpense.is_active && (
               <Button size="sm" onClick={() => handleSetActive(detailExpense, true)}>
                 <HugeiconsIcon icon={PlayIcon} strokeWidth={2} data-icon="inline-start" />
@@ -604,7 +598,7 @@ function Figure({
 }) {
   return (
     <div className="px-4 py-4 sm:px-5 sm:first:ps-5">
-      <p className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+      <p className="eyebrow">
         {label}
       </p>
       <p

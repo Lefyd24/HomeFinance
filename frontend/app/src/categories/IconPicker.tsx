@@ -128,7 +128,7 @@ export function IconPicker({ value, onChange, color, disabled }: IconPickerProps
             if (visible.length === 0) return null
             return (
               <div key={group.label}>
-                <div className="sticky top-0 z-10 bg-popover px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <div className="sticky top-0 z-10 bg-popover px-3 py-1.5 eyebrow">
                   {group.label}
                 </div>
                 <div className="grid grid-cols-5 sm:grid-cols-6 gap-1.5 px-2 pb-2.5">

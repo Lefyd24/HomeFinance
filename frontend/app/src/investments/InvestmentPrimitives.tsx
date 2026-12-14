@@ -55,7 +55,7 @@ export function Metric({
 }) {
   return (
     <div className={cn('flex min-w-0 flex-col gap-1', align === 'end' && 'items-end text-right')}>
-      <span className="text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+      <span className="eyebrow">
         {label}
       </span>
       <span
@@ -380,7 +380,7 @@ export function MetricWithHelp({
 
   return (
     <div className={cn('flex min-w-0 flex-col gap-1', align === 'end' && 'items-end text-right')}>
-      <span className="text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+      <span className="eyebrow">
         {label}
         {/* A tap-or-click Popover reaches every input method — hover-only tooltips are
             unreachable on touch, and half the value of the glossary is on a phone. */}

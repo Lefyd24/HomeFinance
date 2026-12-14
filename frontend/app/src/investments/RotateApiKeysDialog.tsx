@@ -7,10 +7,10 @@ import { useTranslation } from 'react-i18next'
 import { Key01Icon } from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Dialog } from '../ui/Dialog'
 import { useUpdateInvestmentCredentials } from './useInvestments'
 import type { InvestmentAccount } from './investmentsApi'
+import { FormField } from '@/ui/FormField'
 
 const rotateSchema = z.object({
   public_key: z.string().min(1, 'Public key is required'),
@@ -80,16 +80,12 @@ export function RotateApiKeysDialog({ open, onOpenChange, account }: RotateApiKe
       }
     >
       <form id="rotate-keys-form" onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="rotate-public-key">{t('connect.publicKeyLabel')}</Label>
+        <FormField label={t('connect.publicKeyLabel')} htmlFor="rotate-public-key" error={errors.public_key?.message}>
           <Input id="rotate-public-key" autoComplete="off" {...register('public_key')} />
-          {errors.public_key && <p className="text-destructive text-sm">{errors.public_key.message}</p>}
-        </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="rotate-private-key">{t('connect.privateKeyLabel')}</Label>
+        </FormField>
+        <FormField label={t('connect.privateKeyLabel')} htmlFor="rotate-private-key" error={errors.private_key?.message}>
           <Input id="rotate-private-key" type="password" autoComplete="off" {...register('private_key')} />
-          {errors.private_key && <p className="text-destructive text-sm">{errors.private_key.message}</p>}
-        </div>
+        </FormField>
       </form>
     </Dialog>
   )

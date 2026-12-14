@@ -218,7 +218,7 @@ function Stat({
   return (
     <Tile>
       <div className="flex flex-col gap-0.5">
-        <span className="text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+        <span className="eyebrow">
           {label}
         </span>
         <span className="font-heading text-lg font-semibold tabular-nums tracking-tight">

@@ -17,6 +17,7 @@ import type { DateFormat, ImportColumns, ImportPreviewRow, UploadResult } from '
 import { ImportFormatGuide } from './ImportFormatGuide'
 import { ImportPreviewRows } from './ImportPreviewRows'
 import { useConfirmImport, useImportPreview } from './useImport'
+import { FormField } from '@/ui/FormField'
 
 type Done = { count: number; accountName: string }
 
@@ -242,15 +243,14 @@ export function ImportWizardPage() {
               <p className="text-sm text-destructive">{t('review.noAccounts')}</p>
             ) : (
               <div className="grid gap-4 sm:grid-cols-2">
-                <div className="flex flex-col gap-1.5">
-                  <Label>{t('review.account')}</Label>
+                <FormField label={t('review.account')}>
                   <Select
                     value={accountId == null ? undefined : String(accountId)}
                     onValueChange={(value) => setChosenAccountId(Number(value))}
                     options={eligibleAccounts.map((a) => ({ value: String(a.id), label: a.name }))}
                     placeholder={t('review.accountPlaceholder')}
                   />
-                </div>
+                </FormField>
                 <div className="flex items-start gap-3">
                   <Switch
                     id="import-invert"

@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next'
 import { CheckmarkCircle02Icon } from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Dialog } from '../ui/Dialog'
 import { ChoiceList } from '../ui/ChoiceList'
 import { Select } from '../ui/Select'
@@ -15,6 +14,7 @@ import { formatCurrency, formatDate, localDate, todayIsoDate } from '../lib/form
 import { ApiError } from '../lib/apiClient'
 import { useAddObligationPayment } from './useObligations'
 import type { Obligation } from './obligationsApi'
+import { FormField } from '@/ui/FormField'
 
 type Mode = 'create' | 'link' | 'none'
 
@@ -126,8 +126,7 @@ export function SettleObligationDialog({
     >
       <div className="flex flex-col gap-4">
         <div className="grid grid-cols-2 gap-4">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="settle-amount">{t('settle.amount')}</Label>
+          <FormField label={t('settle.amount')} htmlFor="settle-amount">
             <Input
               id="settle-amount"
               type="number"
@@ -137,16 +136,15 @@ export function SettleObligationDialog({
               onChange={(e) => setAmount(e.target.value)}
               aria-invalid={tooMuch || undefined}
             />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="settle-date">{t('settle.date')}</Label>
+          </FormField>
+          <FormField label={t('settle.date')} htmlFor="settle-date">
             <Input
               id="settle-date"
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
             />
-          </div>
+          </FormField>
         </div>
         {tooMuch && (
           <p className="text-destructive text-sm">
@@ -166,19 +164,17 @@ export function SettleObligationDialog({
         />
 
         {mode === 'create' && (
-          <div className="flex flex-col gap-2">
-            <Label>{iOwe ? t('settle.fromAccount') : t('settle.intoAccount')}</Label>
+          <FormField label={iOwe ? t('settle.fromAccount') : t('settle.intoAccount')}>
             <Select
               value={accountId}
               onValueChange={setAccountId}
               options={accountOptions}
               placeholder={t('settle.chooseAccount')}
             />
-          </div>
+          </FormField>
         )}
         {mode === 'link' && (
-          <div className="flex flex-col gap-2">
-            <Label>{t('settle.transaction')}</Label>
+          <FormField label={t('settle.transaction')}>
             <Select
               value={transactionId}
               onValueChange={(value) => {
@@ -191,13 +187,12 @@ export function SettleObligationDialog({
               options={txnOptions}
               placeholder={t('settle.chooseTransaction')}
             />
-          </div>
+          </FormField>
         )}
 
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="settle-notes">{t('form.fields.notes')}</Label>
+        <FormField label={t('form.fields.notes')} htmlFor="settle-notes">
           <Input id="settle-notes" value={notes} onChange={(e) => setNotes(e.target.value)} />
-        </div>
+        </FormField>
       </div>
     </Dialog>
   )

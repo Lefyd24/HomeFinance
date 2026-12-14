@@ -57,7 +57,7 @@ export function DataTable<TData, TValue>({
     <div className={cn('glass-panel overflow-hidden rounded-xl border', className)}>
       <Table>
         <TableHeader
-          className={cn('bg-muted [&_tr]:border-border', stickyHeader && 'sticky top-0 z-10')}
+          className={cn('glass-inset-header [&_tr]:border-border', stickyHeader && 'sticky top-0 z-10')}
         >
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id} className="border-border hover:bg-transparent">

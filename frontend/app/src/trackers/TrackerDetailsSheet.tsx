@@ -33,13 +33,8 @@ import type { Tracker } from './trackersApi'
  * Wider than the app's other sheets on purpose: every row here carries an icon,
  * a description, a meta line, an amount and a remove button, and at the default
  * width those collided and wrapped.
- *
- * The `data-[side=right]:` prefix is load-bearing — SheetContent pins the panel
- * with `data-[side=right]:sm:max-w-sm`, and an unprefixed `sm:max-w-*` from a
- * caller loses the specificity tie against it and is silently ignored.
  */
-const SHEET_WIDTH =
-  'w-full data-[side=right]:sm:max-w-xl data-[side=right]:lg:max-w-3xl flex flex-col gap-0 p-0'
+const SHEET_SIZE = 'xl' as const
 
 interface TrackerDetailsSheetProps {
   open: boolean
@@ -64,7 +59,7 @@ export function TrackerDetailsSheet({
   if (!tracker) {
     return (
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent side="right" className={SHEET_WIDTH} />
+        <SheetContent side="right" size={SHEET_SIZE} />
       </Sheet>
     )
   }
@@ -88,8 +83,8 @@ export function TrackerDetailsSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className={SHEET_WIDTH}>
-        <SheetHeader className="gap-1.5 border-b border-border p-4 pe-14">
+      <SheetContent side="right" size={SHEET_SIZE}>
+        <SheetHeader className="gap-1.5">
           <SheetTitle className="flex min-w-0 items-center gap-2.5">
             <CategoryIcon
               icon={iconKey}
@@ -284,7 +279,7 @@ export function TrackerDetailsSheet({
         {/* Stacked on phones so neither label has to shrink to fit; a row from
             sm up. Close is dropped on phones — the header's × already does it,
             and three buttons on one line is what made this feel cramped. */}
-        <SheetFooter className="flex-col-reverse gap-2 bg-muted/30 p-4 sm:flex-row sm:justify-end">
+        <SheetFooter>
           <Button
             variant="ghost"
             className="hidden sm:inline-flex"

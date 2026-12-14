@@ -18,6 +18,7 @@ import { useCategories } from '../categories/useCategories'
 import { todayIsoDate } from '../lib/format'
 import { useAddTrackerTransaction } from './useTrackers'
 import type { Tracker } from './trackersApi'
+import { FormField, FormGrid, FieldError } from '@/ui/FormField'
 
 const NO_CATEGORY = '__none__'
 
@@ -168,8 +169,7 @@ export function TrackerTransactionDialog({
       }
     >
       <form id={formId} onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
-        <div className="flex flex-col gap-2">
-          <Label>{t('transactionForm.type.label')}</Label>
+        <FormField label={t('transactionForm.type.label')} hint={t('transactionForm.type.hint')}>
           <ToggleGroup
             type="single"
             variant="outline"
@@ -193,8 +193,7 @@ export function TrackerTransactionDialog({
               {t('transactionForm.type.income')}
             </ToggleGroupItem>
           </ToggleGroup>
-          <p className="text-xs text-muted-foreground">{t('transactionForm.type.hint')}</p>
-        </div>
+        </FormField>
 
         <div className="flex flex-col gap-2">
           <Label htmlFor="tracker-tx-amount">
@@ -209,7 +208,7 @@ export function TrackerTransactionDialog({
             disabled={isPending}
             {...register('amount')}
           />
-          {errors.amount && <p className="text-destructive text-sm">{errors.amount.message}</p>}
+          {errors.amount && <FieldError>{errors.amount.message}</FieldError>}
         </div>
 
         <div className="flex flex-col gap-2">
@@ -225,11 +224,11 @@ export function TrackerTransactionDialog({
             {...register('description')}
           />
           {errors.description && (
-            <p className="text-destructive text-sm">{errors.description.message}</p>
+            <FieldError>{errors.description.message}</FieldError>
           )}
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <FormGrid>
           <div className="flex flex-col gap-2">
             <Label>
               {t('transactionForm.account.label')} <span className="text-destructive">*</span>
@@ -247,12 +246,11 @@ export function TrackerTransactionDialog({
               )}
             />
             {errors.account_id && (
-              <p className="text-destructive text-sm">{errors.account_id.message}</p>
+              <FieldError>{errors.account_id.message}</FieldError>
             )}
           </div>
 
-          <div className="flex flex-col gap-2">
-            <Label>{t('transactionForm.category.label')}</Label>
+          <FormField label={t('transactionForm.category.label')}>
             <Controller
               name="category_id"
               control={control}
@@ -265,8 +263,8 @@ export function TrackerTransactionDialog({
                 />
               )}
             />
-          </div>
-        </div>
+          </FormField>
+        </FormGrid>
 
         <div className="flex flex-col gap-2">
           <Label htmlFor="tracker-tx-date">
@@ -279,11 +277,10 @@ export function TrackerTransactionDialog({
             disabled={isPending}
             {...register('date')}
           />
-          {errors.date && <p className="text-destructive text-sm">{errors.date.message}</p>}
+          {errors.date && <FieldError>{errors.date.message}</FieldError>}
         </div>
 
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="tracker-tx-notes">{t('transactionForm.notes.label')}</Label>
+        <FormField label={t('transactionForm.notes.label')} htmlFor="tracker-tx-notes">
           <Textarea
             id="tracker-tx-notes"
             rows={2}
@@ -291,7 +288,7 @@ export function TrackerTransactionDialog({
             disabled={isPending}
             {...register('notes')}
           />
-        </div>
+        </FormField>
       </form>
     </Dialog>
   )

@@ -18,6 +18,7 @@ import { useActiveAccounts } from '../accounts/useAccounts'
 import { useCategories } from '../categories/useCategories'
 import { useCreateObligation, useUpdateObligation } from './useObligations'
 import type { Obligation, ObligationDirection } from './obligationsApi'
+import { FormField, FormGrid, FieldError } from '@/ui/FormField'
 
 const NONE = '__none__'
 
@@ -198,7 +199,7 @@ export function ObligationFormDialog({
           )}
         />
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <FormGrid>
           <div className="flex flex-col gap-2">
             <Label htmlFor="ob-counterparty">
               {direction === 'i_owe' ? t('form.fields.toWhom') : t('form.fields.fromWhom')}
@@ -208,12 +209,13 @@ export function ObligationFormDialog({
               placeholder={t('form.fields.counterpartyPlaceholder')}
               {...register('counterparty')}
             />
-            {errors.counterparty && (
-              <p className="text-destructive text-sm">{errors.counterparty.message}</p>
-            )}
+            {errors.counterparty && <FieldError>{errors.counterparty.message}</FieldError>}
           </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="ob-amount">{t('form.fields.amount')}</Label>
+          <FormField
+            label={t('form.fields.amount')}
+            htmlFor="ob-amount"
+            error={errors.amount?.message}
+          >
             <Input
               id="ob-amount"
               type="number"
@@ -223,24 +225,21 @@ export function ObligationFormDialog({
               placeholder="0,00"
               {...register('amount')}
             />
-            {errors.amount && <p className="text-destructive text-sm">{errors.amount.message}</p>}
-          </div>
-        </div>
+          </FormField>
+        </FormGrid>
 
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="ob-description">{t('form.fields.description')}</Label>
+        <FormField label={t('form.fields.description')} htmlFor="ob-description">
           <Input
             id="ob-description"
             placeholder={t('form.fields.descriptionPlaceholder')}
             {...register('description')}
           />
-        </div>
+        </FormField>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="ob-due">{t('form.fields.dueDate')}</Label>
+        <FormGrid>
+          <FormField label={t('form.fields.dueDate')} htmlFor="ob-due">
             <Input id="ob-due" type="date" {...register('due_date')} />
-          </div>
+          </FormField>
           <div className="flex flex-col gap-2">
             <Label>
               {direction === 'i_owe' ? t('form.fields.fromAccount') : t('form.fields.intoAccount')}
@@ -258,7 +257,7 @@ export function ObligationFormDialog({
               )}
             />
           </div>
-        </div>
+        </FormGrid>
 
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <label className="flex min-h-11 cursor-pointer items-center gap-3">
@@ -303,8 +302,7 @@ export function ObligationFormDialog({
             />
           </summary>
           <div className="flex flex-col gap-4 pt-2 pb-1">
-            <div className="flex flex-col gap-2">
-              <Label>{t('form.fields.category')}</Label>
+            <FormField label={t('form.fields.category')}>
               <Controller
                 control={control}
                 name="category_id"
@@ -317,11 +315,10 @@ export function ObligationFormDialog({
                   />
                 )}
               />
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="ob-notes">{t('form.fields.notes')}</Label>
+            </FormField>
+            <FormField label={t('form.fields.notes')} htmlFor="ob-notes">
               <Textarea id="ob-notes" rows={2} {...register('notes')} />
-            </div>
+            </FormField>
           </div>
         </details>
       </form>

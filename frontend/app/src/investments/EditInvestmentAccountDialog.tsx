@@ -7,11 +7,11 @@ import { useTranslation } from 'react-i18next'
 import { PencilEdit02Icon } from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Dialog } from '../ui/Dialog'
 import { useUpdateInvestmentAccount } from './useInvestments'
 import type { InvestmentAccount } from './investmentsApi'
+import { FormField } from '@/ui/FormField'
 
 const editSchema = z.object({
   name: z.string().min(1, 'Account name is required').max(100),
@@ -85,20 +85,17 @@ export function EditInvestmentAccountDialog({
       }
     >
       <form id="edit-investment-form" onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="edit-name">{t('edit.nameLabel')}</Label>
+        <FormField label={t('edit.nameLabel')} htmlFor="edit-name" error={errors.name?.message}>
           <Input id="edit-name" {...register('name')} />
-          {errors.name && <p className="text-destructive text-sm">{errors.name.message}</p>}
-        </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="edit-description">{t('edit.descriptionLabel')}</Label>
+        </FormField>
+        <FormField label={t('edit.descriptionLabel')} htmlFor="edit-description">
           <Textarea
             id="edit-description"
             rows={3}
             placeholder={t('edit.descriptionPlaceholder')}
             {...register('description')}
           />
-        </div>
+        </FormField>
       </form>
     </Dialog>
   )

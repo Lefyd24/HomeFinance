@@ -23,6 +23,7 @@ import {
   TRACKER_CURRENCY_OPTIONS,
 } from './trackerMeta'
 import type { Tracker } from './trackersApi'
+import { FormField, FormGrid, FieldError } from '@/ui/FormField'
 
 function createTrackerSchema(t: (key: string) => string) {
   return z.object({
@@ -188,11 +189,10 @@ export function TrackerFormDialog({ open, onOpenChange, tracker }: TrackerFormDi
             disabled={isPending}
             {...register('name')}
           />
-          {errors.name && <p className="text-destructive text-sm">{errors.name.message}</p>}
+          {errors.name && <FieldError>{errors.name.message}</FieldError>}
         </div>
 
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="tracker-description">{t('form.descriptionField.label')}</Label>
+        <FormField label={t('form.descriptionField.label')} htmlFor="tracker-description">
           <Textarea
             id="tracker-description"
             rows={2}
@@ -200,11 +200,10 @@ export function TrackerFormDialog({ open, onOpenChange, tracker }: TrackerFormDi
             disabled={isPending}
             {...register('description')}
           />
-        </div>
+        </FormField>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="tracker-target">{t('form.target.label')}</Label>
+        <FormGrid>
+          <FormField label={t('form.target.label')} htmlFor="tracker-target">
             <Input
               id="tracker-target"
               type="number"
@@ -217,12 +216,11 @@ export function TrackerFormDialog({ open, onOpenChange, tracker }: TrackerFormDi
             />
             <p className="text-xs text-muted-foreground">{t('form.target.hint')}</p>
             {errors.target_amount && (
-              <p className="text-destructive text-sm">{errors.target_amount.message}</p>
+              <FieldError>{errors.target_amount.message}</FieldError>
             )}
-          </div>
+          </FormField>
 
-          <div className="flex flex-col gap-2">
-            <Label>{t('form.currency.label')}</Label>
+          <FormField label={t('form.currency.label')}>
             <Controller
               name="currency"
               control={control}
@@ -235,12 +233,11 @@ export function TrackerFormDialog({ open, onOpenChange, tracker }: TrackerFormDi
                 />
               )}
             />
-          </div>
-        </div>
+          </FormField>
+        </FormGrid>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto]">
-          <div className="flex flex-col gap-2">
-            <Label>{t('form.icon.label')}</Label>
+          <FormField label={t('form.icon.label')}>
             {/* The same HugeIcons picker categories use — one icon vocabulary
                 across the app beats a second, emoji-only one here. */}
             <Controller
@@ -255,9 +252,8 @@ export function TrackerFormDialog({ open, onOpenChange, tracker }: TrackerFormDi
                 />
               )}
             />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="tracker-color">{t('form.color.label')}</Label>
+          </FormField>
+          <FormField label={t('form.color.label')} htmlFor="tracker-color">
             <Input
               id="tracker-color"
               type="color"
@@ -265,7 +261,7 @@ export function TrackerFormDialog({ open, onOpenChange, tracker }: TrackerFormDi
               disabled={isPending}
               {...register('color')}
             />
-          </div>
+          </FormField>
         </div>
 
         <Controller

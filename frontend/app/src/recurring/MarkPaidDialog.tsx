@@ -7,7 +7,6 @@ import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { CheckmarkCircle02Icon } from '@hugeicons/core-free-icons'
 import { Dialog } from '../ui/Dialog'
 import { Select } from '../ui/Select'
@@ -18,6 +17,7 @@ import { ChoiceList } from '../ui/ChoiceList'
 import { useRecordRecurringPayment } from './useRecurring'
 import { amountDue, type RecurringExpense } from './recurringApi'
 import { carryChoiceLabel } from './carryChoiceLabel'
+import { FormField, FieldError } from '@/ui/FormField'
 
 type CarryChoice = 'carry' | 'drop' | null
 // Float amounts: differences under half a cent are rounding, not overpayment.
@@ -180,10 +180,9 @@ export function MarkPaidDialog({
       }
     >
       <form id="mark-paid-form" onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="pay-amount">{t('markPaid.fields.amountPaid')}</Label>
+        <FormField label={t('markPaid.fields.amountPaid')} htmlFor="pay-amount">
           <Input id="pay-amount" type="number" step="0.01" min="0" {...register('amount')} />
-          {errors.amount && <p className="text-destructive text-sm">{errors.amount.message}</p>}
+          {errors.amount && <FieldError>{errors.amount.message}</FieldError>}
           {credit > EPS && expense && (
             <p className="text-xs text-muted-foreground">
               {t('markPaid.creditApplied', {
@@ -193,7 +192,7 @@ export function MarkPaidDialog({
               })}
             </p>
           )}
-        </div>
+        </FormField>
 
         {overpaid && (
           <ChoiceList
@@ -218,16 +217,12 @@ export function MarkPaidDialog({
           />
         )}
 
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="pay-date">{t('markPaid.fields.paymentDate')}</Label>
+        <FormField label={t('markPaid.fields.paymentDate')} htmlFor="pay-date">
           <Input id="pay-date" type="date" {...register('payment_date')} />
-          {errors.payment_date && (
-            <p className="text-destructive text-sm">{errors.payment_date.message}</p>
-          )}
-        </div>
+          {errors.payment_date && <FieldError>{errors.payment_date.message}</FieldError>}
+        </FormField>
 
-        <div className="flex flex-col gap-2">
-          <Label>{t('markPaid.fields.linkTransaction')}</Label>
+        <FormField label={t('markPaid.fields.linkTransaction')}>
           <Controller
             control={control}
             name="transaction_id"
@@ -245,16 +240,15 @@ export function MarkPaidDialog({
               />
             )}
           />
-        </div>
+        </FormField>
 
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="pay-notes">{t('markPaid.fields.notes')}</Label>
+        <FormField label={t('markPaid.fields.notes')} htmlFor="pay-notes">
           <Input
             id="pay-notes"
             placeholder={t('markPaid.fields.notesPlaceholder')}
             {...register('notes')}
           />
-        </div>
+        </FormField>
       </form>
     </Dialog>
   )

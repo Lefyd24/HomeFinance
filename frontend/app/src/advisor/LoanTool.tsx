@@ -15,6 +15,7 @@ import { ToolPanel, EmptyResults, InfoBanner } from './ToolPanel'
 import { SecondaryNav } from './SecondaryNav'
 import * as advisorApi from './advisorApi'
 import type { EarlyPayoffResponse, LoanAmortizationResponse } from './advisorApi'
+import { FormField } from '@/ui/FormField'
 
 type LoanTab = 'amortization' | 'early-payoff'
 
@@ -104,14 +105,12 @@ function AmortizationTab() {
       form={
         <div className="flex flex-col gap-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="loan-principal">{t('loanTool.amortization.loanAmountLabel')}</Label>
+            <FormField label={t('loanTool.amortization.loanAmountLabel')} htmlFor="loan-principal">
               <Input id="loan-principal" type="number" min={1000} value={principal} onChange={(e) => setPrincipal(e.target.value)} />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="loan-rate">{t('loanTool.amortization.interestRateLabel')}</Label>
+            </FormField>
+            <FormField label={t('loanTool.amortization.interestRateLabel')} htmlFor="loan-rate">
               <Input id="loan-rate" type="number" min={0} max={30} step={0.1} value={rate} onChange={(e) => setRate(e.target.value)} />
-            </div>
+            </FormField>
             <div className="flex flex-col gap-1.5 sm:col-span-2">
               <Label htmlFor="loan-years">{t('loanTool.amortization.loanTermLabel')}</Label>
               <Input id="loan-years" type="number" min={1} max={50} value={years} onChange={(e) => setYears(e.target.value)} />
@@ -198,18 +197,15 @@ function EarlyPayoffTab() {
       form={
         <div className="flex flex-col gap-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="payoff-principal">{t('loanTool.earlyPayoff.remainingBalanceLabel')}</Label>
+            <FormField label={t('loanTool.earlyPayoff.remainingBalanceLabel')} htmlFor="payoff-principal">
               <Input id="payoff-principal" type="number" value={principal} onChange={(e) => setPrincipal(e.target.value)} />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="payoff-rate">{t('loanTool.earlyPayoff.interestRateLabel')}</Label>
+            </FormField>
+            <FormField label={t('loanTool.earlyPayoff.interestRateLabel')} htmlFor="payoff-rate">
               <Input id="payoff-rate" type="number" step={0.1} value={rate} onChange={(e) => setRate(e.target.value)} />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="payoff-years">{t('loanTool.earlyPayoff.remainingYearsLabel')}</Label>
+            </FormField>
+            <FormField label={t('loanTool.earlyPayoff.remainingYearsLabel')} htmlFor="payoff-years">
               <Input id="payoff-years" type="number" value={years} onChange={(e) => setYears(e.target.value)} />
-            </div>
+            </FormField>
           </div>
           <div className="rounded-lg border border-success/30 bg-success/5 p-3">
             <Label htmlFor="payoff-extra" className="text-success">

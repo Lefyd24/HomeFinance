@@ -204,7 +204,7 @@ export function AllocationTile({
             {/* Total in the eye of the donut. pointer-events keeps the overlay
                 from swallowing anything React would still want to track. */}
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              <span className="eyebrow">
                 {t('allocation.holdings')}
               </span>
               <span className="font-heading text-sm font-semibold tabular-nums">

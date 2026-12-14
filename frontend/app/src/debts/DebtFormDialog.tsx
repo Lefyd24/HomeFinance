@@ -18,6 +18,7 @@ import { formatCurrency, todayIsoDate } from '../lib/format'
 import { useAccounts } from '../accounts/useAccounts'
 import { useCreateDebt, useUpdateDebt } from './useDebts'
 import type { Debt, DebtInput } from './debtsApi'
+import { FormField, FormGrid, FieldError } from '@/ui/FormField'
 
 function createDebtSchema(t: (key: string) => string) {
   return z
@@ -324,29 +325,25 @@ export function DebtFormDialog({
           </div>
         </div>
 
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="debt-name">{t('form.name.label')}</Label>
+        <FormField label={t('form.name.label')} htmlFor="debt-name" error={errors.name?.message}>
           <Input
             id="debt-name"
             placeholder={t('form.name.placeholder')}
             aria-invalid={!!errors.name}
             {...register('name')}
           />
-          {errors.name && <p className="text-destructive text-sm">{errors.name.message}</p>}
-        </div>
+        </FormField>
 
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="debt-creditor">{t('form.creditor.label')}</Label>
+        <FormField label={t('form.creditor.label')} htmlFor="debt-creditor">
           <Input
             id="debt-creditor"
             placeholder={t('form.creditor.placeholder')}
             {...register('creditor')}
           />
-        </div>
+        </FormField>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="flex flex-col gap-2">
-            <Label>{t('form.type.label')}</Label>
+        <FormGrid>
+          <FormField label={t('form.type.label')}>
             <Controller
               control={control}
               name="type"
@@ -359,16 +356,14 @@ export function DebtFormDialog({
                 />
               )}
             />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="debt-priority">{t('form.priority.label')}</Label>
+          </FormField>
+          <FormField label={t('form.priority.label')} htmlFor="debt-priority">
             <Input id="debt-priority" type="number" min={0} {...register('priority')} />
-          </div>
-        </div>
+          </FormField>
+        </FormGrid>
 
         {preview.type === 'custom' && (
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="debt-custom-type">{t('form.customType.label')}</Label>
+          <FormField label={t('form.customType.label')} htmlFor="debt-custom-type">
             <Input
               id="debt-custom-type"
               placeholder={t('form.customType.placeholder')}
@@ -376,14 +371,13 @@ export function DebtFormDialog({
               {...register('custom_type')}
             />
             {errors.custom_type && (
-              <p className="text-destructive text-sm">{errors.custom_type.message}</p>
+              <FieldError>{errors.custom_type.message}</FieldError>
             )}
-          </div>
+          </FormField>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="original_balance">{t('form.originalBalance.label')}</Label>
+        <FormGrid>
+          <FormField label={t('form.originalBalance.label')} htmlFor="original_balance">
             <Input
               id="original_balance"
               type="number"
@@ -392,11 +386,10 @@ export function DebtFormDialog({
               {...register('original_balance')}
             />
             {errors.original_balance && (
-              <p className="text-destructive text-sm">{errors.original_balance.message}</p>
+              <FieldError>{errors.original_balance.message}</FieldError>
             )}
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="current_balance">{t('form.currentBalance.label')}</Label>
+          </FormField>
+          <FormField label={t('form.currentBalance.label')} htmlFor="current_balance">
             <Input
               id="current_balance"
               type="number"
@@ -405,14 +398,13 @@ export function DebtFormDialog({
               {...register('current_balance')}
             />
             {errors.current_balance && (
-              <p className="text-destructive text-sm">{errors.current_balance.message}</p>
+              <FieldError>{errors.current_balance.message}</FieldError>
             )}
-          </div>
-        </div>
+          </FormField>
+        </FormGrid>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="interest_rate_pct">{t('form.interestRate.label')}</Label>
+        <FormGrid>
+          <FormField label={t('form.interestRate.label')} htmlFor="interest_rate_pct" hint={t('form.interestRate.hint')}>
             <Input
               id="interest_rate_pct"
               type="number"
@@ -422,10 +414,8 @@ export function DebtFormDialog({
               placeholder={t('form.interestRate.placeholder')}
               {...register('interest_rate_pct')}
             />
-            <p className="text-xs text-muted-foreground">{t('form.interestRate.hint')}</p>
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="minimum_payment">{t('form.minimumPayment.label')}</Label>
+          </FormField>
+          <FormField label={t('form.minimumPayment.label')} htmlFor="minimum_payment">
             <Input
               id="minimum_payment"
               type="number"
@@ -434,19 +424,17 @@ export function DebtFormDialog({
               placeholder={t('form.minimumPayment.placeholder')}
               {...register('minimum_payment')}
             />
-          </div>
-        </div>
+          </FormField>
+        </FormGrid>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="opened_date">{t('form.openedDate.label')}</Label>
+        <FormGrid>
+          <FormField label={t('form.openedDate.label')} htmlFor="opened_date">
             <Input id="opened_date" type="date" {...register('opened_date')} />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="maturity_date">{t('form.maturityDate.label')}</Label>
+          </FormField>
+          <FormField label={t('form.maturityDate.label')} htmlFor="maturity_date">
             <Input id="maturity_date" type="date" {...register('maturity_date')} />
-          </div>
-        </div>
+          </FormField>
+        </FormGrid>
 
         <Separator />
         <p className="text-sm font-medium text-foreground">{t('form.status.title')}</p>
@@ -482,9 +470,8 @@ export function DebtFormDialog({
         <Separator />
         <p className="text-sm font-medium text-foreground">{t('form.schedule.title')}</p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="flex flex-col gap-2">
-            <Label>{t('form.schedule.paymentEvery')}</Label>
+        <FormGrid>
+          <FormField label={t('form.schedule.paymentEvery')}>
             <div className="flex gap-2">
               <Input
                 type="number"
@@ -506,9 +493,8 @@ export function DebtFormDialog({
                 )}
               />
             </div>
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="recurrence_day">{t('form.schedule.dayOfMonth')}</Label>
+          </FormField>
+          <FormField label={t('form.schedule.dayOfMonth')} htmlFor="recurrence_day">
             <Input
               id="recurrence_day"
               type="number"
@@ -517,12 +503,11 @@ export function DebtFormDialog({
               placeholder={t('form.schedule.dayOfMonthPlaceholder')}
               {...register('recurrence_day_of_month')}
             />
-          </div>
-        </div>
+          </FormField>
+        </FormGrid>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="flex flex-col gap-2">
-            <Label>{t('form.linkedAccount.label')}</Label>
+        <FormGrid>
+          <FormField label={t('form.linkedAccount.label')}>
             <Controller
               control={control}
               name="linked_account_id"
@@ -535,12 +520,11 @@ export function DebtFormDialog({
                 />
               )}
             />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="next_payment_date">{t('form.nextPaymentDate.label')}</Label>
+          </FormField>
+          <FormField label={t('form.nextPaymentDate.label')} htmlFor="next_payment_date">
             <Input id="next_payment_date" type="date" {...register('next_payment_date')} />
-          </div>
-        </div>
+          </FormField>
+        </FormGrid>
 
         <div className="flex flex-col gap-3">
           <label className="flex items-center gap-3 cursor-pointer">
@@ -571,15 +555,14 @@ export function DebtFormDialog({
           )}
         </div>
 
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="debt-notes">{t('form.notes.label')}</Label>
+        <FormField label={t('form.notes.label')} htmlFor="debt-notes">
           <Textarea
             id="debt-notes"
             rows={2}
             placeholder={t('form.notes.placeholder')}
             {...register('notes')}
           />
-        </div>
+        </FormField>
 
       </form>
     </Dialog>

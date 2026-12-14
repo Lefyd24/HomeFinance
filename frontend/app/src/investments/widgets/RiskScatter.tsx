@@ -127,7 +127,7 @@ export function RiskScatter({
                 if (!active || !payload?.length) return null
                 const point = payload[0].payload as Point
                 return (
-                  <div className="rounded-lg border border-border bg-popover px-2.5 py-1.5 text-xs shadow-md">
+                  <div className="chart-tooltip">
                     <div className="font-medium">{point.name ?? point.symbol}</div>
                     <dl className="mt-1 flex flex-col gap-0.5 text-muted-foreground">
                       <div className="flex items-center justify-between gap-3">

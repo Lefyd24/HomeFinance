@@ -90,7 +90,7 @@ export function ApiKeyGuide() {
           </h3>
           {API_ENDPOINT_GROUPS.map((group) => (
             <div key={group.title} className="flex flex-col gap-1">
-              <h4 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <h4 className="eyebrow">
                 {group.title}
               </h4>
               <ul className="flex flex-col divide-y divide-border rounded-lg border border-border">

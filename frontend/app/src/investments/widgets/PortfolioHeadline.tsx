@@ -23,9 +23,7 @@ export function PortfolioHeadline({ totals }: { totals: PortfolioTotals }) {
 
   return (
     <div className="flex flex-col items-end gap-0.5 text-end">
-      <span className="text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-        {t('headline.totalAssets')}
-      </span>
+      <span className="eyebrow">{t('headline.totalAssets')}</span>
       {/* Stacks on the narrowest screens so a long total and its badge never
           squeeze the page title beside them. */}
       <div className="flex flex-col items-end gap-1 min-[380px]:flex-row min-[380px]:items-baseline min-[380px]:gap-2">

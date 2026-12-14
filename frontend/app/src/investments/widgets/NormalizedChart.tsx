@@ -121,7 +121,7 @@ export function NormalizedChart({
                   .sort((a, b) => Number(b.value) - Number(a.value))
                 if (sorted.length === 0) return null
                 return (
-                  <div className="rounded-lg border border-border bg-popover px-2.5 py-1.5 text-xs shadow-md">
+                  <div className="chart-tooltip">
                     <div className="mb-1 font-medium text-muted-foreground">{formatDate(String(label))}</div>
                     <div className="flex flex-col gap-1">
                       {sorted.map((item) => {

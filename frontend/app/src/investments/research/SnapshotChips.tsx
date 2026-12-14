@@ -14,7 +14,7 @@ import { fmtCompactMoney, fmtCompactNumber, fmtMoney, fmtRatio } from './researc
 function Chip({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <div className="flex flex-col gap-0.5 rounded-lg border border-border/70 bg-muted/25 px-3 py-2.5">
-      <span className="text-[0.65rem] uppercase tracking-[0.14em] text-muted-foreground">
+      <span className="eyebrow">
         {label}
       </span>
       <span className="truncate font-medium tabular-nums">{value}</span>

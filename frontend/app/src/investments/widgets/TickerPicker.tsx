@@ -197,7 +197,7 @@ export function TickerPicker({
 
       <div className="flex flex-wrap items-end gap-x-5 gap-y-3 border-t border-border/60 pt-3">
         <div className="flex flex-col gap-1">
-          <span className="text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+          <span className="eyebrow">
             {t('compare.picker.benchmark')}
           </span>
           <Select
@@ -219,7 +219,7 @@ export function TickerPicker({
         </div>
 
         <div className="flex flex-col gap-1">
-          <span className="text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+          <span className="eyebrow">
             {t('compare.picker.period')}
           </span>
           <ToggleGroup
@@ -243,7 +243,7 @@ export function TickerPicker({
         </div>
 
         <div className="flex flex-col gap-1">
-          <span className="text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+          <span className="eyebrow">
             {t('compare.picker.currency')}
           </span>
           <Select value={currency} onValueChange={onCurrencyChange}>

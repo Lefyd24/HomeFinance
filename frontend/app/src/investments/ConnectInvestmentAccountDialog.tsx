@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label'
 import { Dialog } from '../ui/Dialog'
 import { Select } from '../ui/Select'
 import { useConnectInvestmentAccount } from './useInvestments'
+import { FormField, FormGrid, FieldError } from '@/ui/FormField'
 
 const connectSchema = z.object({
   name: z.string().min(1, 'Account name is required').max(100),
@@ -116,15 +117,12 @@ export function ConnectInvestmentAccountDialog({
       }
     >
       <form id="connect-investment-form" onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="name">{t('connect.nameLabel')}</Label>
+        <FormField label={t('connect.nameLabel')} htmlFor="name" error={errors.name?.message}>
           <Input id="name" placeholder={t('connect.namePlaceholder')} {...register('name')} />
-          {errors.name && <p className="text-destructive text-sm">{errors.name.message}</p>}
-        </div>
+        </FormField>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="flex flex-col gap-2">
-            <Label>{t('connect.providerLabel')}</Label>
+        <FormGrid>
+          <FormField label={t('connect.providerLabel')}>
             <Controller
               control={control}
               name="provider"
@@ -137,9 +135,8 @@ export function ConnectInvestmentAccountDialog({
                 />
               )}
             />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label>{t('connect.currencyLabel')}</Label>
+          </FormField>
+          <FormField label={t('connect.currencyLabel')}>
             <Controller
               control={control}
               name="currency"
@@ -152,8 +149,8 @@ export function ConnectInvestmentAccountDialog({
                 />
               )}
             />
-          </div>
-        </div>
+          </FormField>
+        </FormGrid>
 
         <div className="flex flex-col gap-2">
           <Label htmlFor="public_key">
@@ -168,7 +165,7 @@ export function ConnectInvestmentAccountDialog({
             {...register('public_key')}
           />
           {errors.public_key && (
-            <p className="text-destructive text-sm">{errors.public_key.message}</p>
+            <FieldError>{errors.public_key.message}</FieldError>
           )}
         </div>
 
@@ -186,7 +183,7 @@ export function ConnectInvestmentAccountDialog({
             {...register('private_key')}
           />
           {errors.private_key && (
-            <p className="text-destructive text-sm">{errors.private_key.message}</p>
+            <FieldError>{errors.private_key.message}</FieldError>
           )}
           <p className="text-xs text-muted-foreground">
             {isBinance ? t('connect.keysHintBinance') : t('connect.keysHint')}

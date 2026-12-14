@@ -13,7 +13,9 @@ export function PageContainer({
   return (
     <div
       className={cn(
-        'mx-auto w-full px-3 py-4 sm:px-4 sm:py-5 lg:px-6 lg:py-6',
+        // Gutters step up with the screen: a phone keeps 16px so content has room,
+        // a tablet gets 24px, a laptop 32px. Never the desktop gutter on a phone.
+        'mx-auto w-full px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8',
         wide ? 'max-w-7xl' : 'max-w-6xl',
         className,
       )}

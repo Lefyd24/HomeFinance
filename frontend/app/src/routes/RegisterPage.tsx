@@ -120,7 +120,7 @@ export function RegisterPage() {
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
         <div className="space-y-1.5">
           <Label htmlFor="email">{t('register.emailLabel')}</Label>
-          <InputGroup className="h-11 bg-muted dark:bg-muted/70">
+          <InputGroup className="h-11">
             <InputGroupAddon>
               <Mail size={16} />
             </InputGroupAddon>
@@ -146,7 +146,7 @@ export function RegisterPage() {
             <Label htmlFor="password">{t('register.passwordLabel')}</Label>
             <span className="text-xs text-muted-foreground">{t('register.passwordHint')}</span>
           </div>
-          <InputGroup className="h-11 bg-muted dark:bg-muted/70">
+          <InputGroup className="h-11">
             <InputGroupAddon>
               <Lock size={16} />
             </InputGroupAddon>
@@ -205,7 +205,7 @@ export function RegisterPage() {
 
         <div className="space-y-1.5">
           <Label htmlFor="invite_code">{t('register.inviteCodeLabel')}</Label>
-          <InputGroup className="h-11 bg-muted dark:bg-muted/70">
+          <InputGroup className="h-11">
             <InputGroupAddon>
               <KeyRound size={16} />
             </InputGroupAddon>

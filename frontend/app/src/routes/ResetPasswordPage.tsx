@@ -8,6 +8,7 @@ import * as authApi from '../auth/authApi'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { FieldError } from '@/ui/FormField'
 
 const schema = z.object({ password: z.string().min(8, 'Password must be at least 8 characters') })
 type Form = z.infer<typeof schema>
@@ -41,7 +42,7 @@ export function ResetPasswordPage() {
         <div className="space-y-2">
           <Label htmlFor="password">{t('resetPassword.passwordLabel')}</Label>
           <Input id="password" type="password" {...register('password')} />
-          {errors.password && <p className="text-destructive text-sm">{errors.password.message}</p>}
+          {errors.password && <FieldError>{errors.password.message}</FieldError>}
         </div>
         {serverError && (
           <div className="rounded-lg border border-destructive/30 bg-destructive/10 text-destructive text-sm p-3">

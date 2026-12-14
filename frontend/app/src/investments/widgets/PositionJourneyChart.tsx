@@ -354,7 +354,7 @@ function Figure({
         : theme.negative
   return (
     <div className="flex min-w-0 flex-col">
-      <dt className="truncate text-[0.6rem] uppercase tracking-[0.12em] text-muted-foreground">
+      <dt className="truncate eyebrow">
         {label}
       </dt>
       <dd className="truncate text-xs font-semibold tabular-nums" style={{ color }}>

@@ -281,7 +281,7 @@ export function IndicatorPane({
                       const value = payload.find((item) => item.dataKey === 'rsi')?.value
                       if (typeof value !== 'number') return null
                       return (
-                        <div className="rounded-lg border border-border bg-popover px-2.5 py-1.5 text-xs shadow-md">
+                        <div className="chart-tooltip">
                           <div className="mb-1 font-medium text-muted-foreground">
                             {formatDate(String(label))}
                           </div>
@@ -322,7 +322,7 @@ export function IndicatorPane({
                       const line = payload.find((item) => item.dataKey === 'macd_line')?.value
                       const signalVal = payload.find((item) => item.dataKey === 'macd_signal')?.value
                       return (
-                        <div className="rounded-lg border border-border bg-popover px-2.5 py-1.5 text-xs shadow-md">
+                        <div className="chart-tooltip">
                           <div className="mb-1 font-medium text-muted-foreground">
                             {formatDate(String(label))}
                           </div>
@@ -392,7 +392,7 @@ export function IndicatorPane({
                       const value = payload.find((item) => item.dataKey === 'obv')?.value
                       if (typeof value !== 'number') return null
                       return (
-                        <div className="rounded-lg border border-border bg-popover px-2.5 py-1.5 text-xs shadow-md">
+                        <div className="chart-tooltip">
                           <div className="mb-1 font-medium text-muted-foreground">
                             {formatDate(String(label))}
                           </div>

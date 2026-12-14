@@ -322,9 +322,7 @@ export function DashboardPage() {
               {index > 0 && <Separator className="mb-2" />}
               <div className="mb-1 flex items-center gap-1.5 px-1">
                 <span className={cn('size-1.5 shrink-0 rounded-full', group.meta.fill)} />
-                <p className="truncate text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-                  {group.label}
-                </p>
+                <p className="truncate eyebrow">{group.label}</p>
                 <span className="text-[0.65rem] text-muted-foreground/60">
                   {group.items.length}
                 </span>
@@ -405,9 +403,7 @@ export function DashboardPage() {
                   // Nothing to pay: an earlier overpayment covers this one.
                   <span className="text-xs font-medium text-flow-in">{t('due.covered')}</span>
                 )}
-                <p className="text-[0.65rem] uppercase tracking-wide text-muted-foreground">
-                  {t(`due.types.${payment.type}`)}
-                </p>
+                <p className="eyebrow">{t(`due.types.${payment.type}`)}</p>
               </div>
             </li>
           ))}
@@ -605,12 +601,15 @@ export function DashboardPage() {
         <div className="flex flex-col gap-5 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-x-8">
           <div>
             <p
-              className={`text-[0.65rem] font-semibold uppercase tracking-[0.14em] ${isDesktop ? 'text-white' : 'text-muted-foreground'}`}
+              className={cn('eyebrow', isDesktop && 'text-white/85')}
             >
               {t('summary.totalBalance')}
             </p>
             <p
-              className={`mt-1 font-heading text-3xl font-bold tabular-nums tracking-tight sm:text-4xl ${isDesktop ? 'text-white' : 'text-muted-foreground'}`}
+              className={cn(
+                'mt-1 font-heading text-3xl font-bold tabular-nums tracking-tight sm:text-4xl',
+                isDesktop ? 'text-white' : 'text-foreground',
+              )}
             >
               {accountsLoading ? '…' : formatBalance(totalBalance, undefined, balancesHidden)}
             </p>
@@ -684,9 +683,7 @@ function Figure({
 }) {
   return (
     <div className="min-w-0">
-      <dt className="truncate text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-        {label}
-      </dt>
+      <dt className="truncate eyebrow">{label}</dt>
       <dd
         className={cn(
           'mt-1 truncate font-heading text-lg font-bold tabular-nums tracking-tight sm:text-2xl',

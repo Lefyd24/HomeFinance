@@ -82,7 +82,7 @@ export function HoldingsList({
         footer={
           positions.length > 0 ? (
             <div className="flex items-center justify-between">
-              <span className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              <span className="eyebrow">
                 {t('card.totalValue')}
               </span>
               <span className="font-heading text-sm font-semibold tabular-nums">

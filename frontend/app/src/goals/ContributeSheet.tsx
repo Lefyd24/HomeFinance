@@ -22,6 +22,7 @@ import { formatCurrency } from '../lib/format'
 import { useAddGoalTransaction } from './useGoals'
 import { remainingAmount, todayISO } from './goalMeta'
 import type { Goal } from './goalsApi'
+import { FormField, FieldError } from '@/ui/FormField'
 
 function createContributeSchema(t: (key: string) => string) {
   return z.object({
@@ -101,8 +102,8 @@ export function ContributeSheet({ open, onOpenChange, goal }: ContributeSheetPro
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full sm:max-w-md flex flex-col gap-0 p-0">
-        <SheetHeader className="border-b border-border p-4">
+      <SheetContent side="right" size="md">
+        <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
             <HugeiconsIcon icon={MoneyReceive01Icon} strokeWidth={2} />
             {t('contribute.title')}
@@ -117,7 +118,7 @@ export function ContributeSheet({ open, onOpenChange, goal }: ContributeSheetPro
           </SheetDescription>
         </SheetHeader>
 
-        <form onSubmit={onSubmit} className="flex flex-1 flex-col gap-4 p-4" noValidate>
+        <form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 py-4" noValidate>
           <div className="flex flex-col gap-2">
             <Label htmlFor="contribute-amount">
               {t('contribute.amount.label')} <span className="text-destructive">*</span>
@@ -132,12 +133,11 @@ export function ContributeSheet({ open, onOpenChange, goal }: ContributeSheetPro
               {...register('amount', { valueAsNumber: true })}
             />
             {errors.amount && (
-              <p className="text-destructive text-sm">{errors.amount.message}</p>
+              <FieldError>{errors.amount.message}</FieldError>
             )}
           </div>
 
-          <div className="flex flex-col gap-2">
-            <Label>{t('contribute.type.label')}</Label>
+          <FormField label={t('contribute.type.label')}>
             <Controller
               name="type"
               control={control}
@@ -153,17 +153,16 @@ export function ContributeSheet({ open, onOpenChange, goal }: ContributeSheetPro
                 />
               )}
             />
-          </div>
+          </FormField>
 
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="contribute-description">{t('contribute.description.label')}</Label>
+          <FormField label={t('contribute.description.label')} htmlFor="contribute-description">
             <Input
               id="contribute-description"
               placeholder={t('contribute.description.placeholder')}
               disabled={isPending}
               {...register('description')}
             />
-          </div>
+          </FormField>
 
           <div className="flex flex-col gap-2">
             <Label htmlFor="contribute-date">
@@ -176,7 +175,7 @@ export function ContributeSheet({ open, onOpenChange, goal }: ContributeSheetPro
               disabled={isPending}
               {...register('date')}
             />
-            {errors.date && <p className="text-destructive text-sm">{errors.date.message}</p>}
+            {errors.date && <FieldError>{errors.date.message}</FieldError>}
           </div>
 
           <SheetFooter className="mt-auto px-0 pb-0">

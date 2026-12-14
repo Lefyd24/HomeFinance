@@ -17,6 +17,7 @@ import { SecondaryNav } from './SecondaryNav'
 import { downloadCsv, downloadExcel } from './exportTable'
 import * as advisorApi from './advisorApi'
 import type { InvestmentCalculationResponse, RetirementProjectionResponse, SelfSustainingResponse } from './advisorApi'
+import { FormField } from '@/ui/FormField'
 
 type InvestmentTab = 'compound' | 'retirement' | 'compare' | 'self-sustaining'
 
@@ -136,26 +137,18 @@ function CompoundTab() {
         <div className="flex flex-col gap-4">
           <InfoBanner>{t('investmentTool.compound.infoBanner')}</InfoBanner>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="inv-principal">{t('investmentTool.compound.startingAmountLabel')}</Label>
+            <FormField label={t('investmentTool.compound.startingAmountLabel')} htmlFor="inv-principal" hint={t('investmentTool.compound.startingAmountHint')}>
               <Input id="inv-principal" type="number" min={0} step={100} value={principal} onChange={(e) => setPrincipal(e.target.value)} />
-              <p className="text-xs text-muted-foreground">{t('investmentTool.compound.startingAmountHint')}</p>
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="inv-monthly">{t('investmentTool.compound.monthlyDepositLabel')}</Label>
+            </FormField>
+            <FormField label={t('investmentTool.compound.monthlyDepositLabel')} htmlFor="inv-monthly" hint={t('investmentTool.compound.monthlyDepositHint')}>
               <Input id="inv-monthly" type="number" min={0} step={50} value={monthly} onChange={(e) => setMonthly(e.target.value)} />
-              <p className="text-xs text-muted-foreground">{t('investmentTool.compound.monthlyDepositHint')}</p>
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="inv-rate">{t('investmentTool.compound.annualReturnLabel')}</Label>
+            </FormField>
+            <FormField label={t('investmentTool.compound.annualReturnLabel')} htmlFor="inv-rate" hint={t('investmentTool.compound.annualReturnHint')}>
               <Input id="inv-rate" type="number" min={0} max={30} step={0.5} value={rate} onChange={(e) => setRate(e.target.value)} />
-              <p className="text-xs text-muted-foreground">{t('investmentTool.compound.annualReturnHint')}</p>
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="inv-years">{t('investmentTool.compound.investmentPeriodLabel')}</Label>
+            </FormField>
+            <FormField label={t('investmentTool.compound.investmentPeriodLabel')} htmlFor="inv-years" hint={t('investmentTool.compound.investmentPeriodHint')}>
               <Input id="inv-years" type="number" min={1} max={50} value={years} onChange={(e) => setYears(e.target.value)} />
-              <p className="text-xs text-muted-foreground">{t('investmentTool.compound.investmentPeriodHint')}</p>
-            </div>
+            </FormField>
           </div>
           <Button className="w-full" disabled={loading} onClick={() => void calculate()}>
             {t('investmentTool.compound.calculateButton')}
@@ -301,34 +294,27 @@ function RetirementTab() {
       form={
         <div className="flex flex-col gap-4">
           <div className="grid grid-cols-2 gap-3">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="ret-age">{t('investmentTool.retirement.currentAgeLabel')}</Label>
+            <FormField label={t('investmentTool.retirement.currentAgeLabel')} htmlFor="ret-age">
               <Input id="ret-age" type="number" min={18} max={80} value={age} onChange={(e) => setAge(e.target.value)} />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="ret-retire-age">{t('investmentTool.retirement.retirementAgeLabel')}</Label>
+            </FormField>
+            <FormField label={t('investmentTool.retirement.retirementAgeLabel')} htmlFor="ret-retire-age">
               <Input id="ret-retire-age" type="number" min={30} max={90} value={retireAge} onChange={(e) => setRetireAge(e.target.value)} />
-            </div>
+            </FormField>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="ret-savings">{t('investmentTool.retirement.currentSavingsLabel')}</Label>
+            <FormField label={t('investmentTool.retirement.currentSavingsLabel')} htmlFor="ret-savings">
               <Input id="ret-savings" type="number" min={0} value={savings} onChange={(e) => setSavings(e.target.value)} />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="ret-monthly">{t('investmentTool.retirement.monthlyContributionLabel')}</Label>
+            </FormField>
+            <FormField label={t('investmentTool.retirement.monthlyContributionLabel')} htmlFor="ret-monthly">
               <Input id="ret-monthly" type="number" min={0} value={monthly} onChange={(e) => setMonthly(e.target.value)} />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="ret-rate">{t('investmentTool.retirement.expectedReturnLabel')}</Label>
+            </FormField>
+            <FormField label={t('investmentTool.retirement.expectedReturnLabel')} htmlFor="ret-rate">
               <Input id="ret-rate" type="number" min={0} max={15} step={0.5} value={rate} onChange={(e) => setRate(e.target.value)} />
-            </div>
+            </FormField>
           </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="ret-inflation">{t('investmentTool.retirement.expectedInflationLabel')}</Label>
+          <FormField label={t('investmentTool.retirement.expectedInflationLabel')} htmlFor="ret-inflation" hint={t('investmentTool.retirement.inflationHint')}>
             <Input id="ret-inflation" type="number" min={0} max={10} step={0.5} value={inflation} onChange={(e) => setInflation(e.target.value)} />
-            <p className="text-xs text-muted-foreground">{t('investmentTool.retirement.inflationHint')}</p>
-          </div>
+          </FormField>
           <Button className="w-full" disabled={loading} onClick={() => void calculate()}>
             {t('investmentTool.retirement.calculateButton')}
           </Button>
@@ -356,7 +342,7 @@ function RetirementTab() {
                 <p className="text-xs text-muted-foreground">{t('investmentTool.retirement.yearsToRetireHint', { from: age, to: retireAge })}</p>
               </div>
             </div>
-            <div className="rounded-lg bg-muted/30 p-3.5">
+            <div className="rounded-lg border border-border bg-muted/30 p-3.5">
               <p className="text-sm font-medium">{t('investmentTool.retirement.outlook')}</p>
               <p className="mt-1 text-xs text-muted-foreground">{adequacy}</p>
             </div>
@@ -491,14 +477,12 @@ function CompareTab() {
       form={
         <div className="flex flex-col gap-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="cmp-principal">{t('investmentTool.compare.initialInvestmentLabel')}</Label>
+            <FormField label={t('investmentTool.compare.initialInvestmentLabel')} htmlFor="cmp-principal">
               <Input id="cmp-principal" type="number" min={0} value={principal} onChange={(e) => setPrincipal(e.target.value)} />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="cmp-years">{t('investmentTool.compare.investmentPeriodLabel')}</Label>
+            </FormField>
+            <FormField label={t('investmentTool.compare.investmentPeriodLabel')} htmlFor="cmp-years">
               <Input id="cmp-years" type="number" min={1} max={50} value={years} onChange={(e) => setYears(e.target.value)} />
-            </div>
+            </FormField>
           </div>
           <div className="flex flex-col gap-2.5">
             {scenarios.map((s) => (
@@ -736,22 +720,18 @@ function SelfSustainingTab() {
         <div className="flex flex-col gap-4">
           <InfoBanner>{t('investmentTool.selfSustaining.infoBanner')}</InfoBanner>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="sust-initial">{t('investmentTool.selfSustaining.initialInvestmentLabel')}</Label>
+            <FormField label={t('investmentTool.selfSustaining.initialInvestmentLabel')} htmlFor="sust-initial">
               <Input id="sust-initial" type="number" min={0} step={100} value={initial} onChange={(e) => setInitial(e.target.value)} />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="sust-monthly">{t('investmentTool.selfSustaining.monthlyContributionLabel')}</Label>
+            </FormField>
+            <FormField label={t('investmentTool.selfSustaining.monthlyContributionLabel')} htmlFor="sust-monthly">
               <Input id="sust-monthly" type="number" min={0} step={50} value={monthly} onChange={(e) => setMonthly(e.target.value)} />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="sust-rate">{t('investmentTool.selfSustaining.annualRateLabel')}</Label>
+            </FormField>
+            <FormField label={t('investmentTool.selfSustaining.annualRateLabel')} htmlFor="sust-rate">
               <Input id="sust-rate" type="number" min={0.1} max={30} step={0.1} value={rate} onChange={(e) => setRate(e.target.value)} />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="sust-withdrawal">{t('investmentTool.selfSustaining.monthlyWithdrawalLabel')}</Label>
+            </FormField>
+            <FormField label={t('investmentTool.selfSustaining.monthlyWithdrawalLabel')} htmlFor="sust-withdrawal">
               <Input id="sust-withdrawal" type="number" min={1} step={50} value={withdrawal} onChange={(e) => setWithdrawal(e.target.value)} />
-            </div>
+            </FormField>
           </div>
           <Button className="w-full" disabled={loading} onClick={() => void calculate()}>
             {t('investmentTool.selfSustaining.calculateButton')}

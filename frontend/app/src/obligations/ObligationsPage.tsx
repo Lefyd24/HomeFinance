@@ -13,7 +13,6 @@ import {
   PlayIcon,
 } from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
@@ -29,6 +28,7 @@ import {
   SheetContent,
   SheetDescription,
   SheetFooter,
+  SheetBody,
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
@@ -41,6 +41,7 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty'
 import { cn } from '@/lib/utils'
+import { Panel, PanelHeader, PanelList } from '@/ui/Panel'
 import { PageContainer } from '../ui/PageContainer'
 import { PageHeader, PageHeaderActionLabel } from '../ui/PageHeader'
 import { ProgressBar } from '../ui/ProgressBar'
@@ -270,24 +271,18 @@ export function ObligationsPage() {
 
           <section aria-label={t('aria.list')} className="flex flex-col gap-5">
             {sections.length === 0 || sections.every((s) => s.items.length === 0) ? (
-              <div className="glass-panel rounded-xl border px-4 py-10 text-center">
+              <Panel className="px-4 py-10 text-center">
                 <p className="text-sm text-muted-foreground">{t('sections.empty')}</p>
-              </div>
+              </Panel>
             ) : (
               sections.map((section) => (
-                <div key={section.key} className="glass-panel overflow-hidden rounded-xl border">
-                  <div className="glass-inset-header flex items-baseline gap-3 border-b px-4 py-2.5">
-                    <h2
-                      className={cn(
-                        'text-xs font-semibold uppercase tracking-[0.14em]',
-                        section.urgent ? 'text-destructive' : 'text-muted-foreground',
-                      )}
-                    >
-                      {section.label}
-                    </h2>
-                    <Badge variant="secondary">{section.items.length}</Badge>
-                  </div>
-                  <ul className="divide-y divide-border/60">
+                <Panel key={section.key}>
+                  <PanelHeader
+                    title={section.label}
+                    count={section.items.length}
+                    tone={section.urgent ? 'urgent' : 'default'}
+                  />
+                  <PanelList>
                     {section.items.map((o) => (
                       <li
                         key={o.id}
@@ -367,8 +362,8 @@ export function ObligationsPage() {
                         </div>
                       </li>
                     ))}
-                  </ul>
-                </div>
+                  </PanelList>
+                </Panel>
               ))
             )}
           </section>
@@ -376,10 +371,10 @@ export function ObligationsPage() {
       )}
 
       <Sheet open={detail != null} onOpenChange={(open) => !open && setDetailId(null)}>
-        <SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-lg">
+        <SheetContent side="right" size="lg">
           {detail && (
             <>
-              <SheetHeader className="border-b">
+              <SheetHeader>
                 <SheetTitle>{detail.counterparty}</SheetTitle>
                 <SheetDescription>
                   {t(`direction.${detail.direction}`)} · {formatCurrency(detail.amount)}
@@ -388,7 +383,7 @@ export function ObligationsPage() {
                     : ''}
                 </SheetDescription>
               </SheetHeader>
-              <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-4">
+              <SheetBody>
                 {detail.description && <p className="text-sm">{detail.description}</p>}
                 <div className="glass-panel rounded-xl border p-4">
                   <div className="mb-2 flex items-baseline justify-between text-sm">
@@ -413,9 +408,7 @@ export function ObligationsPage() {
                   </p>
                 )}
                 <div>
-                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                    {t('detail.payments')}
-                  </h3>
+                  <h3 className="mb-2 eyebrow">{t('detail.payments')}</h3>
                   {detail.payments.length === 0 ? (
                     <p className="text-sm text-muted-foreground">{t('detail.noPayments')}</p>
                   ) : (
@@ -446,8 +439,8 @@ export function ObligationsPage() {
                     </ul>
                   )}
                 </div>
-              </div>
-              <SheetFooter className="flex-row justify-end gap-2 border-t">
+              </SheetBody>
+              <SheetFooter className="flex-row justify-end">
                 {detail.status === 'open' && (
                   <Button size="sm" onClick={() => setSettling(detail)}>
                     {detail.direction === 'i_owe' ? t('actions.pay') : t('actions.received')}
@@ -572,9 +565,7 @@ function Figure({
 }) {
   return (
     <div className="min-w-0 px-4 py-4 sm:px-5">
-      <p className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-        {label}
-      </p>
+      <p className="eyebrow">{label}</p>
       <p
         className={cn(
           'mt-1 truncate font-heading text-xl font-bold tabular-nums tracking-tight sm:text-2xl',

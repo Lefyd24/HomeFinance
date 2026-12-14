@@ -15,6 +15,7 @@ import { useAccounts } from '../accounts/useAccounts'
 import { useCreateRule, usePreviewRule, useUpdateRule } from './useRules'
 import type { CategoryRule, RuleField, RuleOperator } from './rulesApi'
 import { formatCurrency } from '../lib/format'
+import { FieldError } from '@/ui/FormField'
 
 const TEXT_OPS: RuleOperator[] = [
   'contains',
@@ -222,7 +223,7 @@ export function RuleFormDialog({ open, onOpenChange, rule, prefill }: RuleFormDi
         <div className="space-y-2">
           <Label htmlFor="rule-name">{t('form.name')}</Label>
           <Input id="rule-name" placeholder={t('form.namePlaceholder')} {...register('name')} />
-          {errors.name && <p className="text-sm text-destructive">{errors.name.message}</p>}
+          {errors.name && <FieldError>{errors.name.message}</FieldError>}
         </div>
 
         <div className="space-y-2">
@@ -240,7 +241,7 @@ export function RuleFormDialog({ open, onOpenChange, rule, prefill }: RuleFormDi
             )}
           />
           {errors.category_id && (
-            <p className="text-sm text-destructive">{errors.category_id.message}</p>
+            <FieldError>{errors.category_id.message}</FieldError>
           )}
         </div>
 

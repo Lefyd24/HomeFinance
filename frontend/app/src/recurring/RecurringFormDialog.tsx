@@ -17,6 +17,7 @@ import { useCategories } from '../categories/useCategories'
 import { useCreateRecurringExpense, useUpdateRecurringExpense } from './useRecurring'
 import type { RecurringExpense } from './recurringApi'
 import { todayIsoDate } from '../lib/format'
+import { FormField, FormGrid, FieldError } from '@/ui/FormField'
 
 const today = () => todayIsoDate()
 const NONE = '__none__'
@@ -210,19 +211,16 @@ export function RecurringFormDialog({
       }
     >
       <form id="recurring-form" onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="recurring-name">{t('form.fields.name')}</Label>
+        <FormField label={t('form.fields.name')} htmlFor="recurring-name" error={errors.name?.message}>
           <Input
             id="recurring-name"
             placeholder={t('form.fields.namePlaceholder')}
             {...register('name')}
           />
-          {errors.name && <p className="text-destructive text-sm">{errors.name.message}</p>}
-        </div>
+        </FormField>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="recurring-amount">{t('form.fields.amount')}</Label>
+        <FormGrid>
+          <FormField label={t('form.fields.amount')} htmlFor="recurring-amount" error={errors.amount?.message}>
             <Input
               id="recurring-amount"
               type="number"
@@ -230,10 +228,8 @@ export function RecurringFormDialog({
               min="0.01"
               {...register('amount')}
             />
-            {errors.amount && <p className="text-destructive text-sm">{errors.amount.message}</p>}
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label>{t('form.fields.account')}</Label>
+          </FormField>
+          <FormField label={t('form.fields.account')}>
             <Controller
               control={control}
               name="account_id"
@@ -246,11 +242,10 @@ export function RecurringFormDialog({
                 />
               )}
             />
-          </div>
-        </div>
+          </FormField>
+        </FormGrid>
 
-        <div className="flex flex-col gap-2">
-          <Label>{t('form.fields.category')}</Label>
+        <FormField label={t('form.fields.category')}>
           <Controller
             control={control}
             name="category_id"
@@ -263,27 +258,24 @@ export function RecurringFormDialog({
               />
             )}
           />
-        </div>
+        </FormField>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="recurring-start">{t('form.fields.startDate')}</Label>
+        <FormGrid>
+          <FormField label={t('form.fields.startDate')} htmlFor="recurring-start">
             <Input id="recurring-start" type="date" {...register('start_date')} />
             {errors.start_date && (
-              <p className="text-destructive text-sm">{errors.start_date.message}</p>
+              <FieldError>{errors.start_date.message}</FieldError>
             )}
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="recurring-next-due">{t('form.fields.nextDueDate')}</Label>
+          </FormField>
+          <FormField label={t('form.fields.nextDueDate')} htmlFor="recurring-next-due">
             <Input id="recurring-next-due" type="date" {...register('next_due_date')} />
             {errors.next_due_date && (
-              <p className="text-destructive text-sm">{errors.next_due_date.message}</p>
+              <FieldError>{errors.next_due_date.message}</FieldError>
             )}
-          </div>
-        </div>
+          </FormField>
+        </FormGrid>
 
-        <div className="flex flex-col gap-2">
-          <Label>{t('form.fields.repeatsEvery')}</Label>
+        <FormField label={t('form.fields.repeatsEvery')}>
           <div className="flex gap-2">
             <Input
               type="number"
@@ -304,7 +296,7 @@ export function RecurringFormDialog({
               )}
             />
           </div>
-        </div>
+        </FormField>
 
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-3">
@@ -344,10 +336,9 @@ export function RecurringFormDialog({
           )}
         </div>
 
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="recurring-notes">{t('form.fields.notes')}</Label>
+        <FormField label={t('form.fields.notes')} htmlFor="recurring-notes">
           <Textarea id="recurring-notes" rows={2} {...register('notes')} />
-        </div>
+        </FormField>
       </form>
     </Dialog>
   )

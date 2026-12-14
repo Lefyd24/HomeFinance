@@ -25,6 +25,7 @@ import {
 import type { Goal } from './goalsApi'
 import { cn } from '@/lib/utils'
 import { formatCurrency } from '../lib/format'
+import { FormField, FormGrid, FieldError } from '@/ui/FormField'
 
 function createGoalSchema(t: (key: string) => string) {
   return z.object({
@@ -196,11 +197,10 @@ export function GoalFormDialog({ open, onOpenChange, goal }: GoalFormDialogProps
             disabled={isPending}
             {...register('name')}
           />
-          {errors.name && <p className="text-destructive text-sm">{errors.name.message}</p>}
+          {errors.name && <FieldError>{errors.name.message}</FieldError>}
         </div>
 
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="goal-description">{t('form.description.label')}</Label>
+        <FormField label={t('form.description.label')} htmlFor="goal-description">
           <Textarea
             id="goal-description"
             rows={2}
@@ -208,9 +208,9 @@ export function GoalFormDialog({ open, onOpenChange, goal }: GoalFormDialogProps
             disabled={isPending}
             {...register('description')}
           />
-        </div>
+        </FormField>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <FormGrid>
           <div className="flex flex-col gap-2">
             <Label htmlFor="goal-target">
               {t('form.targetAmount.label')} <span className="text-destructive">*</span>
@@ -225,11 +225,10 @@ export function GoalFormDialog({ open, onOpenChange, goal }: GoalFormDialogProps
               {...register('target_amount', { valueAsNumber: true })}
             />
             {errors.target_amount && (
-              <p className="text-destructive text-sm">{errors.target_amount.message}</p>
+              <FieldError>{errors.target_amount.message}</FieldError>
             )}
           </div>
-          <div className="flex flex-col gap-2">
-            <Label>{t('form.currency.label')}</Label>
+          <FormField label={t('form.currency.label')}>
             <Controller
               name="currency"
               control={control}
@@ -242,12 +241,11 @@ export function GoalFormDialog({ open, onOpenChange, goal }: GoalFormDialogProps
                 />
               )}
             />
-          </div>
-        </div>
+          </FormField>
+        </FormGrid>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="flex flex-col gap-2">
-            <Label>{t('form.category.label')}</Label>
+        <FormGrid>
+          <FormField label={t('form.category.label')}>
             <Controller
               name="category"
               control={control}
@@ -260,21 +258,19 @@ export function GoalFormDialog({ open, onOpenChange, goal }: GoalFormDialogProps
                 />
               )}
             />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="goal-target-date">{t('form.targetDate.label')}</Label>
+          </FormField>
+          <FormField label={t('form.targetDate.label')} htmlFor="goal-target-date">
             <Input
               id="goal-target-date"
               type="date"
               disabled={isPending}
               {...register('target_date')}
             />
-          </div>
-        </div>
+          </FormField>
+        </FormGrid>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="flex flex-col gap-2">
-            <Label>{t('form.icon.label')}</Label>
+        <FormGrid>
+          <FormField label={t('form.icon.label')}>
             <Controller
               name="icon"
               control={control}
@@ -290,9 +286,8 @@ export function GoalFormDialog({ open, onOpenChange, goal }: GoalFormDialogProps
                 />
               )}
             />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="goal-color">{t('form.color.label')}</Label>
+          </FormField>
+          <FormField label={t('form.color.label')} htmlFor="goal-color">
             <Input
               id="goal-color"
               type="color"
@@ -300,8 +295,8 @@ export function GoalFormDialog({ open, onOpenChange, goal }: GoalFormDialogProps
               disabled={isPending}
               {...register('color')}
             />
-          </div>
-        </div>
+          </FormField>
+        </FormGrid>
 
         <Controller
           name="is_primary"
