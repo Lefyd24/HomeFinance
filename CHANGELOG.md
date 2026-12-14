@@ -6,14 +6,33 @@ Releases that add database migrations or new `.env` settings say so, so you know
 
 ## [Unreleased]
 
-Adds migration `029`. No new `.env` settings.
+## [1.6.0] - 2026-12-14
+
+Adds the Owed page, credit for overpaid recurring bills, and a redesigned interface. Adds migration `029`. No new `.env` settings. Migrations apply automatically on start, so [back up first](docs/operations.md#backups).
 
 ### Added
 - **Owed.** A new page for one-off amounts with a deadline, both what you owe ("50 € to Giorgos by 5 January") and what others owe you. Each one can send a reminder before the due date and another once it is overdue. Record partial or full payments as a new transaction, link one that already exists (for example from bank sync), or record just the payment. Open amounts also appear under "Due in 30 days" on the dashboard.
 - **Paying more than a recurring bill.** When a payment for a recurring expense is larger than what is due, you are asked whether to deduct the extra from later payments. This works both from "Mark as paid" and when linking a transaction from the transaction form. A large extra covers whole payments first. A payment fully covered by credit shows as "Covered", can be marked with one tap, and sends no reminder. Deleting a payment puts the credit back.
 
+### Changed
+- **A cleaner, more consistent interface.** Buttons, fields, tabs, dialogs and side panels now share one set of styles:
+  - Buttons are flat, with no borders or shadows.
+  - Corners are tighter.
+  - Forms lay out their fields the same way everywhere.
+  - Pages and panels open and close with short, smooth transitions. If your device asks for reduced motion, they appear instantly instead.
+- **Phones and tablets.**
+  - Detail panels and forms open from the bottom of the screen, with their buttons always in reach.
+  - Buttons and fields get larger tap targets on touch screens.
+  - The transaction filters fit in two rows on a phone.
+- **Sidebar.**
+  - The current page stays marked when the sidebar is collapsed.
+  - The collapsed or expanded state is remembered between visits.
+  - Every link shows a visible outline when you move through it with the keyboard.
+
 ### Fixed
 - The dashboard's upcoming recurring payments no longer get a new random key on every render.
+- Links in the collapsed sidebar lost their styling.
+- The dashboard's total balance was grey on phones and hard to read.
 
 ## [1.5.0] - 2026-11-25
 
@@ -177,7 +196,8 @@ First public release.
 - The Privacy Policy and Terms pages read the operator's name, contact email and jurisdiction from the server instead of compiled-in values. **Action required:** set `LEGAL_OPERATOR_NAME`, `LEGAL_CONTACT_EMAIL` and `LEGAL_JURISDICTION` in `.env`. Until you do, those pages show a "not configured" notice. See [Configuration](docs/configuration.md#legal-pages).
 - `docker-compose.yml` now names the published image. `docker compose pull && docker compose up -d` updates without building.
 
-[Unreleased]: https://github.com/Lefyd24/HomeFinance/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/Lefyd24/HomeFinance/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/Lefyd24/HomeFinance/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/Lefyd24/HomeFinance/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/Lefyd24/HomeFinance/compare/v1.3.3...v1.4.0
 [1.3.3]: https://github.com/Lefyd24/HomeFinance/compare/v1.3.2...v1.3.3
