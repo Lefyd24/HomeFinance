@@ -39,6 +39,9 @@ class RecurringExpenseUpdate(BaseModel):
 class RecurringExpenseResponse(RecurringExpenseBase):
     id: int
     user_id: int
+    credit_balance: float = 0.0
+    # What the next payment actually costs once credit is applied.
+    amount_due: float = 0.0
     days_until_due: Optional[int] = None
     is_overdue: bool = False
     created_at: datetime
@@ -49,10 +52,13 @@ class RecurringExpenseResponse(RecurringExpenseBase):
 
 
 class RecurringExpensePaymentCreate(BaseModel):
-    amount: float = Field(..., gt=0)
+    # 0 is allowed only when existing credit already covers the whole bill.
+    amount: float = Field(..., ge=0)
     payment_date: date
     transaction_id: Optional[int] = None
     notes: Optional[str] = None
+    # Paid more than was due: keep the excess as credit against the next payment.
+    carry_over_excess: bool = False
 
 
 class RecurringExpensePaymentUpdate(BaseModel):
@@ -71,6 +77,8 @@ class RecurringExpensePaymentResponse(BaseModel):
     payment_date: date
     transaction_id: Optional[int] = None
     notes: Optional[str] = None
+    credit_used: float = 0.0
+    credit_added: float = 0.0
     created_at: datetime
 
     class Config:
@@ -80,7 +88,9 @@ class RecurringExpensePaymentResponse(BaseModel):
 class UpcomingRecurringExpense(BaseModel):
     recurring_expense_id: int
     name: str
-    amount: float
+    amount: float  # amount due, after credit
+    full_amount: float
+    credit_balance: float = 0.0
     due_date: date
     days_until_due: int
     is_overdue: bool

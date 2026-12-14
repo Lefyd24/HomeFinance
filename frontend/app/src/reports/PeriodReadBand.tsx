@@ -80,9 +80,7 @@ export function PeriodReadBand({
 
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-            {t('periodBand.eyebrow')}
-          </p>
+          <p className="eyebrow">{t('periodBand.eyebrow')}</p>
           <h2 className="mt-2 font-heading text-2xl font-bold leading-snug tracking-tight text-foreground sm:text-3xl">
             {read.headline}
           </h2>

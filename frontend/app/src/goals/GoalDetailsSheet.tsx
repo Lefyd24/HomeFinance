@@ -55,7 +55,7 @@ export function GoalDetailsSheet({
   if (!goal) {
     return (
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent side="right" className="w-full sm:max-w-lg p-0" />
+        <SheetContent side="right" size="lg" />
       </Sheet>
     )
   }
@@ -69,8 +69,8 @@ export function GoalDetailsSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full sm:max-w-lg flex flex-col gap-0 p-0">
-        <SheetHeader className="border-b border-border p-4">
+      <SheetContent side="right" size="lg">
+        <SheetHeader>
           <SheetTitle className="truncate">{goal.name}</SheetTitle>
           <SheetDescription className="flex flex-wrap items-center gap-2">
             <Badge variant="outline" className="text-xs capitalize">
@@ -85,8 +85,8 @@ export function GoalDetailsSheet({
           </SheetDescription>
         </SheetHeader>
 
-        <ScrollArea className="flex-1">
-          <div className="flex flex-col gap-6 p-4">
+        <ScrollArea className="min-h-0 flex-1">
+          <div className="flex flex-col gap-6 px-5 py-4">
             <div className="flex flex-col items-center gap-4 rounded-2xl border bg-muted/30 p-6">
               <ProgressRing
                 value={clamped}
@@ -257,7 +257,7 @@ export function GoalDetailsSheet({
         </ScrollArea>
 
         <Separator />
-        <SheetFooter className="flex-row gap-2 p-4">
+        <SheetFooter className="flex-row">
           {!complete && onContribute && (
             <Button className="flex-1" onClick={() => onContribute(goal)}>
               {t('details.contribute')}

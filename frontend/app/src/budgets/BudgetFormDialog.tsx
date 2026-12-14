@@ -6,7 +6,6 @@ import { z } from 'zod'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Dialog } from '../ui/Dialog'
@@ -14,6 +13,7 @@ import { Select } from '../ui/Select'
 import { useCategories } from '../categories/useCategories'
 import { useCreateBudget, useUpdateBudget } from './useBudgets'
 import type { Budget } from './budgetsApi'
+import { FormField, FormGrid } from '@/ui/FormField'
 
 function createBudgetSchema(t: (key: string) => string) {
   return z.object({
@@ -135,21 +135,16 @@ export function BudgetFormDialog({ open, onOpenChange, budget }: BudgetFormDialo
       className="sm:max-w-lg"
     >
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="budget-name">{t('form.name')}</Label>
+        <FormField label={t('form.name')} htmlFor="budget-name" error={errors.name?.message}>
           <Input id="budget-name" {...register('name')} />
-          {errors.name && <p className="text-destructive text-sm">{errors.name.message}</p>}
-        </div>
+        </FormField>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="budget-amount">{t('form.amount')}</Label>
+        <FormGrid>
+          <FormField label={t('form.amount')} htmlFor="budget-amount" error={errors.amount?.message}>
             <Input id="budget-amount" type="number" step="0.01" inputMode="decimal" {...register('amount')} />
-            {errors.amount && <p className="text-destructive text-sm">{errors.amount.message}</p>}
-          </div>
+          </FormField>
 
-          <div className="flex flex-col gap-2">
-            <Label>{t('form.period')}</Label>
+          <FormField label={t('form.period')}>
             <Controller
               control={control}
               name="period"
@@ -162,22 +157,19 @@ export function BudgetFormDialog({ open, onOpenChange, budget }: BudgetFormDialo
                 />
               )}
             />
-          </div>
-        </div>
+          </FormField>
+        </FormGrid>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="start-date">{t('form.startDate')}</Label>
+        <FormGrid>
+          <FormField label={t('form.startDate')} htmlFor="start-date">
             <Input id="start-date" type="date" {...register('start_date')} />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="end-date">{t('form.endDate')}</Label>
+          </FormField>
+          <FormField label={t('form.endDate')} htmlFor="end-date">
             <Input id="end-date" type="date" {...register('end_date')} />
-          </div>
-        </div>
+          </FormField>
+        </FormGrid>
 
-        <div className="flex flex-col gap-2">
-          <Label>{t('form.categories')}</Label>
+        <FormField label={t('form.categories')}>
           {expenseCategories.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t('form.noExpenseCategories')}</p>
           ) : (
@@ -202,7 +194,7 @@ export function BudgetFormDialog({ open, onOpenChange, budget }: BudgetFormDialo
               </div>
             </ScrollArea>
           )}
-        </div>
+        </FormField>
 
         <Button type="submit" className="w-full" disabled={isSubmitting}>
           {isEdit ? t('form.submitUpdate') : t('form.submitCreate')}

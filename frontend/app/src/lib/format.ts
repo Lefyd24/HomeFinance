@@ -51,6 +51,12 @@ export function formatCurrency(amount: number, currency = 'EUR'): string {
   return normalizeCurrencySpacing(getCurrencyFormatter(key).format(amount))
 }
 
+/** `YYYY-MM-DD` as a local date: `new Date(iso)` would read it as UTC midnight. */
+export function localDate(iso: string): Date {
+  const [y, m, d] = iso.slice(0, 10).split('-').map(Number)
+  return new Date(y, (m ?? 1) - 1, d ?? 1)
+}
+
 export function formatDate(value: string | Date, options?: Intl.DateTimeFormatOptions): string {
   const date = typeof value === 'string' ? new Date(value) : value
   if (Number.isNaN(date.getTime())) return ''

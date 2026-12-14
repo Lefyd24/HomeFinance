@@ -24,25 +24,37 @@ function Tabs({
   )
 }
 
+/*
+ * Two looks, one behaviour.
+ *
+ * `default` is a segmented control: a sunken track (`--tabs-list-bg` plus the
+ * field inset shade) with the chosen segment raised out of it as a small card.
+ * Use it for switching views of the same data.
+ *
+ * `line` is a row of labels over a hairline, the chosen one underlined in the
+ * product colour. Use it where the tabs head a large region of their own and a
+ * filled track would compete with the content under it.
+ *
+ * The segment's fill, shadow and text colour all transition together over the
+ * same 180ms, so a change of tab reads as one move rather than three flickers.
+ */
 const tabsListVariants = cva(
   [
-    "group/tabs-list items-center justify-center rounded-lg p-[3px] text-muted-foreground group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col data-[variant=line]:rounded-none",
-    // Touch targets: 36px on phones, back to the compact 32px from `sm` up.
-    "group-data-horizontal/tabs:h-9 sm:group-data-horizontal/tabs:h-8",
+    "group/tabs-list relative items-center text-muted-foreground group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col",
     // A horizontal strip that runs out of room scrolls instead of crushing its
-    // triggers into each other — the failure mode on narrow phones. Hide the
-    // scrollbar: it sits inside a 3px-padded pill where it looks like damage.
+    // triggers into each other, the failure mode on narrow phones.
     "max-w-full group-data-horizontal/tabs:overflow-x-auto group-data-horizontal/tabs:overscroll-x-contain",
     "[-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
   ],
   {
     variants: {
       variant: {
-        default: "bg-[var(--tabs-list-bg)] border border-[var(--tabs-list-border)] shadow-sm",
-        line: "gap-1 bg-[var(--tabs-list-bg)] border border-[var(--tabs-list-border)] shadow-sm",
+        default:
+          "gap-0.5 rounded-lg bg-(--tabs-list-bg) p-[3px] shadow-field group-data-horizontal/tabs:h-9 pointer-coarse:group-data-horizontal/tabs:h-11",
+        line: "gap-4 rounded-none border-b border-border bg-transparent group-data-horizontal/tabs:h-10",
       },
       fullWidth: {
-        true: "flex w-full justify-stretch gap-0.5",
+        true: "flex w-full justify-stretch",
         false: "inline-flex w-fit",
       },
     },
@@ -79,14 +91,24 @@ function TabsTrigger({
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        "relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2.5 py-0.5 text-sm font-medium whitespace-nowrap text-[var(--tabs-inactive-foreground)] transition-all group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pe-1 has-data-[icon=inline-start]:ps-1 dark:hover:text-foreground group-data-[variant=default]/tabs-list:data-active:shadow-none group-data-[variant=line]/tabs-list:data-active:shadow-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        "group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-active:border-transparent",
+        "relative inline-flex h-full flex-1 items-center justify-center gap-1.5 px-3 text-sm font-medium whitespace-nowrap text-(--tabs-inactive-foreground) outline-none",
+        "transition-[background-color,box-shadow,color] duration-180 ease-out",
+        "hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+        "disabled:pointer-events-none disabled:opacity-50",
+        "group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start",
+        "has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2",
+        "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         // Only stretch-to-fill lists divide the space between triggers. Everywhere
         // else a trigger keeps its natural width so the list scrolls (see TabsList)
         // rather than shrinking labels until they collide.
         "group-data-[fullwidth=false]/tabs-list:flex-none group-data-[fullwidth=false]/tabs-list:shrink-0",
-        "data-active:bg-primary data-active:text-primary-foreground data-active:hover:text-primary-foreground data-active:border-transparent data-active:shadow-none",
-        "after:absolute after:bg-primary after:opacity-0 after:transition-opacity group-data-horizontal/tabs:after:inset-x-0 group-data-horizontal/tabs:after:bottom-[-5px] group-data-horizontal/tabs:after:h-0.5 group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-end-1 group-data-vertical/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-active:after:opacity-0",
+        // Segmented: the active segment is a raised card in the track.
+        "group-data-[variant=default]/tabs-list:rounded-md",
+        "group-data-[variant=default]/tabs-list:data-active:bg-(--tabs-active-bg) group-data-[variant=default]/tabs-list:data-active:text-foreground group-data-[variant=default]/tabs-list:data-active:shadow-control",
+        // Line: an underline that fades and grows in from the centre.
+        "group-data-[variant=line]/tabs-list:px-0.5 group-data-[variant=line]/tabs-list:data-active:text-foreground",
+        "after:pointer-events-none after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:origin-center after:scale-x-50 after:rounded-full after:bg-primary after:opacity-0 after:transition-[opacity,scale] after:duration-180 after:ease-out",
+        "group-data-[variant=line]/tabs-list:data-active:after:scale-x-100 group-data-[variant=line]/tabs-list:data-active:after:opacity-100",
         className
       )}
       {...props}
@@ -101,7 +123,10 @@ function TabsContent({
   return (
     <TabsPrimitive.Content
       data-slot="tabs-content"
-      className={cn("flex-1 text-sm outline-none", className)}
+      className={cn(
+        "flex-1 text-sm outline-none data-[state=active]:animate-in data-[state=active]:fade-in-0 data-[state=active]:duration-200",
+        className
+      )}
       {...props}
     />
   )

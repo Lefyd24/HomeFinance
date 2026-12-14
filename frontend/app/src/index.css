@@ -38,7 +38,9 @@
   --accent-foreground: oklch(28.2% 0.057 255);
   --destructive: oklch(57% 0.232 27);
   --border: oklch(92.9% 0.013 255);
-  --input: oklch(92.9% 0.013 255);
+  /* Field edges sit a clear step darker than card hairlines, so an empty field
+     still reads as a field on a white card. */
+  --input: oklch(85% 0.02 256);
   --ring: oklch(45% 0.10 256);
   /* Identity ramp: navy → sky, the portfolio's own gradient read as a scale. */
   --chart-1: oklch(34.6% 0.074 256);
@@ -46,7 +48,9 @@
   --chart-3: oklch(57% 0.142 244);
   --chart-4: oklch(67.5% 0.176 252);
   --chart-5: oklch(75.4% 0.139 233);
-  --radius: 1rem;
+  /* Tight corners: a ledger is read in rows and columns, and small radii keep a
+     control (6px) visibly distinct from the card it sits on (10px). */
+  --radius: 0.625rem;
   --font-numeric: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --sidebar: oklch(100% 0 0);
   --sidebar-foreground: oklch(37.2% 0.039 257);
@@ -160,6 +164,35 @@
     0 30px 54px -26px color-mix(in oklch, var(--shadow-tint) 24%, transparent);
   --shadow-bar: 0 6px 20px -20px color-mix(in oklch, var(--shadow-tint) 40%, transparent);
 
+  /*
+   * Controls
+   * --------
+   * Buttons are flat: a shape of colour with no border and no shadow. The
+   * neutral variants fill with translucent ink (`--fill*`), so the same token
+   * reads on the canvas, a card or a dialog. Hover and press each move the
+   * fill one step.
+   *
+   * Fields sink: an inner shade along the top says "type here". The active
+   * tab segment keeps a small lift (`--shadow-control`) so it reads as the
+   * chosen one inside its track.
+   */
+  --fill: color-mix(in oklch, var(--foreground) 5.5%, transparent);
+  --fill-hover: color-mix(in oklch, var(--foreground) 8.5%, transparent);
+  --fill-active: color-mix(in oklch, var(--foreground) 11%, transparent);
+  --shadow-control:
+    inset 0 1px 0 0 oklch(100% 0 0 / 0.75),
+    0 0 0 1px color-mix(in oklch, var(--shadow-tint) 13%, transparent),
+    0 1px 2px -1px color-mix(in oklch, var(--shadow-tint) 22%, transparent),
+    0 2px 3px -2px color-mix(in oklch, var(--shadow-tint) 12%, transparent);
+  --shadow-field: inset 0 1px 2px 0 color-mix(in oklch, var(--shadow-tint) 8%, transparent);
+  --field-bg: var(--card);
+  --field-border-hover: oklch(74% 0.03 256);
+
+  /* Scrim behind dialogs and sheets: the canvas ink, not pure black, so the page
+     dims toward its own hue. No blur: a full-viewport backdrop-filter costs a
+     repaint of everything under it on every frame of the open animation. */
+  --scrim: oklch(20.8% 0.04 262 / 0.32);
+
   /* Kept for the two surfaces that are still deliberately translucent: the
      mobile dock and its lens. Nothing else reads these. */
   --dock-surface: oklch(100% 0.004 250 / 0.72);
@@ -177,10 +210,11 @@
      the app's chrome with it. */
   --canvas-bg: var(--background);
 
-  --tabs-list-bg: var(--secondary);
-  --tabs-list-border: transparent;
+  /* Tabs are a segmented control: a sunken track with the chosen segment
+     raised out of it as a small card. The track is a step below the canvas so
+     it reads on both the page and on a white panel. */
+  --tabs-list-bg: oklch(94.6% 0.01 252);
   --tabs-active-bg: var(--card);
-  --tabs-active-border: transparent;
   --tabs-inactive-foreground: oklch(44.5% 0.037 257);
 }
 
@@ -284,6 +318,18 @@
     0 32px 58px -28px color-mix(in oklch, var(--shadow-tint) 56%, transparent);
   --shadow-bar: 0 8px 24px -22px color-mix(in oklch, var(--shadow-tint) 55%, transparent);
 
+  --fill: oklch(100% 0 0 / 7%);
+  --fill-hover: oklch(100% 0 0 / 10.5%);
+  --fill-active: oklch(100% 0 0 / 13%);
+  --shadow-control:
+    inset 0 1px 0 0 oklch(100% 0 0 / 0.07),
+    0 0 0 1px oklch(100% 0 0 / 0.1),
+    0 1px 2px 0 oklch(0% 0 0 / 0.4);
+  --shadow-field: inset 0 1px 2px 0 oklch(0% 0 0 / 0.28);
+  --field-bg: oklch(17.5% 0.024 256);
+  --field-border-hover: oklch(100% 0 0 / 26%);
+  --scrim: oklch(8% 0.02 256 / 0.6);
+
   --dock-surface: oklch(24% 0.028 256 / 0.62);
   --dock-border: oklch(100% 0 0 / 0.12);
 
@@ -291,10 +337,8 @@
   --shell-chrome: var(--sidebar);
   --canvas-bg: var(--background);
 
-  --tabs-list-bg: var(--secondary);
-  --tabs-list-border: transparent;
-  --tabs-active-bg: oklch(33% 0.034 256);
-  --tabs-active-border: transparent;
+  --tabs-list-bg: oklch(16.8% 0.024 256);
+  --tabs-active-bg: oklch(28% 0.032 256);
   --tabs-inactive-foreground: oklch(80% 0.02 252);
 }
 
@@ -366,6 +410,35 @@
   --shadow-card: var(--shadow-card);
   --shadow-card-hover: var(--shadow-card-hover);
   --shadow-raised: var(--shadow-raised);
+  --color-fill: var(--fill);
+  --color-fill-hover: var(--fill-hover);
+  --color-fill-active: var(--fill-active);
+  --shadow-control: var(--shadow-control);
+  --shadow-field: var(--shadow-field);
+  --color-scrim: var(--scrim);
+  --color-field: var(--field-bg);
+}
+
+@theme {
+  /*
+   * Motion
+   * ------
+   * Two curves and three durations for the whole app. `out` is for things
+   * arriving (a sheet sliding in, a panel opening): fast start, long settle.
+   * `in-out` is for things changing in place (a tab's fill, a sidebar's width).
+   * Exits run shorter than entrances: once you have dismissed something you
+   * are already looking at what is next.
+   */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --animate-page-in: page-in 260ms var(--ease-out) both;
+
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 6px, 0);
+    }
+  }
 }
 
 /*
@@ -413,8 +486,41 @@
     @apply bg-background text-foreground;
     min-height: 100dvh;
   }
-  button:not(:disabled), [role="button"]:not(:disabled) {
+  button:not(:disabled),
+  [role='button']:not(:disabled),
+  [role='tab']:not([data-disabled]),
+  [role='switch']:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label:has(> input:is([type='checkbox'], [type='radio']):not(:disabled)) {
     cursor: pointer;
+  }
+  :is(button, [role='button'], input, select, textarea):disabled {
+    cursor: not-allowed;
+  }
+
+  /* Taps should not flash the browser's grey box: every control here draws
+     its own pressed state. */
+  html {
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /*
+   * Reduced motion is honoured once, here, rather than per component: every
+   * transition and animation collapses to an instant change. Opacity fades
+   * still resolve (to their end state), so nothing is left half-drawn.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+      scroll-behavior: auto !important;
+    }
   }
   html {
     @apply font-sans;
@@ -722,33 +828,52 @@
     opacity: 0.55;
   }
 
-  [data-slot="tabs-list"][data-variant="default"],
-  [data-slot="tabs-list"][data-variant="line"] {
-    background: var(--tabs-list-bg);
-    border: 1px solid var(--tabs-list-border);
-    box-shadow: none;
+  /*
+   * Panel scaffolding
+   * -----------------
+   * `.glass-inset-header` is the band at the top of a grouped list (a heading,
+   * a count, maybe an action); `.glass-row` is one row inside it. The row's
+   * hover tint is the only thing that says "this row opens something", so it
+   * is a background, not a lift: rows sit flush in a list and must not jump.
+   */
+  .glass-inset-header {
+    background: color-mix(in oklch, var(--muted) 30%, var(--card));
   }
 
-  [data-slot="tabs-list"][data-variant="line"] {
-    border-radius: var(--radius-lg);
+  .glass-row {
+    transition: background-color 150ms var(--ease-out);
   }
 
-  [data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-trigger"] {
-    color: var(--tabs-inactive-foreground);
+  .glass-row:hover,
+  .glass-row:has(:focus-visible) {
+    background: color-mix(in oklch, var(--accent) 60%, var(--card));
   }
 
-  [data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-trigger"][data-state="active"],
-  [data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-trigger"][data-active],
-  [data-slot="tabs-list"][data-variant="line"] [data-slot="tabs-trigger"][data-state="active"],
-  [data-slot="tabs-list"][data-variant="line"] [data-slot="tabs-trigger"][data-active] {
-    background: var(--primary);
-    border-color: transparent;
-    color: var(--primary-foreground);
-    box-shadow: var(--shadow-xs);
+  /* The card a chart shows under the pointer. One look for every chart in the
+     app (recharts and ECharts alike), at popover elevation. */
+  .chart-tooltip {
+    border-radius: var(--radius-md);
+    border: 1px solid var(--surface-border-strong);
+    background: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow: var(--shadow-raised);
+    padding: 0.375rem 0.625rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
   }
 
-  [data-slot="tabs-list"][data-variant="line"] [data-slot="tabs-trigger"] {
-    color: var(--tabs-inactive-foreground);
+  /*
+   * Eyebrow: the one small-caps label style in the app (group headings in the
+   * sidebar, section heads in lists, figure captions). Tracking is modest on
+   * purpose: wide-spaced capitals are hard to read at 11px.
+   */
+  .eyebrow {
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
   }
 
   /* One row, always. It used to wrap, which on a phone stacked the three
@@ -766,7 +891,8 @@
     -ms-overflow-style: none;
     padding: 0.125rem;
     border-radius: var(--radius-lg);
-    background: color-mix(in oklch, var(--primary) 8%, var(--tabs-list-bg));
+    background: var(--tabs-list-bg);
+    box-shadow: var(--shadow-field);
     border: 1px solid transparent;
   }
 
@@ -779,13 +905,16 @@
     flex: none;
     border-color: transparent;
     background: transparent;
-    color: var(--primary);
+    box-shadow: none;
+    color: var(--foreground);
   }
 
+  /* Same lift as an active tab segment, so the bar reads as part of the same
+     family of controls. */
   .report-filter-group [data-slot="button"]:hover,
   .report-filter-group [data-slot="button"][data-state="open"] {
-    background: color-mix(in oklch, var(--primary) 14%, transparent);
-    color: var(--foreground);
+    background: var(--tabs-active-bg);
+    box-shadow: var(--shadow-control);
   }
 
   @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
@@ -839,11 +968,8 @@
       box-shadow: none;
     }
 
-    [data-slot="tabs-list"] [data-slot="tabs-trigger"][data-state="active"],
-    [data-slot="tabs-list"] [data-slot="tabs-trigger"][data-active] {
-      background: var(--primary);
-      border-color: transparent;
-      color: var(--primary-foreground);
+    [data-slot="tabs-list"] [data-slot="tabs-trigger"][data-state="active"] {
+      border-color: var(--foreground);
       box-shadow: none;
     }
   }
@@ -925,7 +1051,7 @@
   [data-section='investments'] {
     --canvas-bg: var(--investment-canvas-bg);
     --background: var(--investment-canvas-bg);
-    --radius: 0.625rem;
+    --radius: 0.5rem;
     --shell-scoop-radius: 1rem;
 
     --sidebar-primary: oklch(45% 0.108 250);

@@ -67,9 +67,7 @@ export function TradingCostsTile({
       ) : (
         <div className="flex flex-col gap-2.5">
           <div className="flex flex-col gap-0.5">
-            <span className="text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-              {t('tiles.totalCommissions')}
-            </span>
+            <span className="eyebrow">{t('tiles.totalCommissions')}</span>
             <span className="font-heading text-xl font-semibold tabular-nums tracking-tight">
               {formatCurrency(total, currency)}
             </span>

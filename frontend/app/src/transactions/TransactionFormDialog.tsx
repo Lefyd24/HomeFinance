@@ -41,6 +41,9 @@ import { useCategories } from '../categories/useCategories'
 import { useAddDebtPayment, useDebts } from '../debts/useDebts'
 import { useCreateRule } from '../rules/useRules'
 import { useRecordRecurringPayment, useRecurringExpenses } from '../recurring/useRecurring'
+import { amountDue } from '../recurring/recurringApi'
+import { carryChoiceLabel } from '../recurring/carryChoiceLabel'
+import { ChoiceList } from '../ui/ChoiceList'
 import { useTrackers } from '../trackers/useTrackers'
 import { DEFAULT_TRACKER_ICON } from '../trackers/trackerMeta'
 import { ICON_MAP, type IconKey } from '../categories/categoryIcons'
@@ -51,7 +54,7 @@ import {
   useUpdateTransaction,
 } from './useTransactions'
 import type { Transaction, TransactionType } from './transactionsApi'
-import { todayIsoDate } from '../lib/format'
+import { formatCurrency, todayIsoDate } from '../lib/format'
 import { cn } from '@/lib/utils'
 
 const transactionSchema = z
@@ -108,6 +111,7 @@ export function TransactionFormDialog({
 }: TransactionFormDialogProps) {
   const { t } = useTranslation('transactions')
   const { t: tRules } = useTranslation('rules')
+  const { t: tRecurring } = useTranslation('recurring')
   const createTransaction = useCreateTransaction()
   const updateTransaction = useUpdateTransaction()
   const createRule = useCreateRule()
@@ -123,6 +127,10 @@ export function TransactionFormDialog({
   const [debtId, setDebtId] = useState('')
   const [linkToRecurring, setLinkToRecurring] = useState(false)
   const [recurringId, setRecurringId] = useState('')
+  // Paying more than a linked recurring bill asks whether to carry the extra
+  // into its next payment, same as "Mark as paid" on the Recurring page.
+  const [carryChoice, setCarryChoice] = useState<'carry' | 'drop' | null>(null)
+  const [carryError, setCarryError] = useState(false)
   // Only active trackers are offered — a finished trip should stop appearing
   // on every transaction you touch months later.
   const { data: activeTrackers = [] } = useTrackers(true)
@@ -213,6 +221,8 @@ export function TransactionFormDialog({
       setRecurringId(
         transaction?.recurring_expense_id ? String(transaction.recurring_expense_id) : '',
       )
+      setCarryChoice(null)
+      setCarryError(false)
       setSelectedTrackerIds(transaction?.tracker_ids ?? [])
     }
   }, [open, transaction, reset])
@@ -245,6 +255,12 @@ export function TransactionFormDialog({
   }
 
   const onSubmit = handleSubmit(async (data) => {
+    // Checked before anything is saved, so an unanswered question never
+    // leaves a transaction saved but unlinked.
+    if (overpaidRecurring && carryChoice == null) {
+      setCarryError(true)
+      return
+    }
     try {
       // Ensure date has time component
       const dateValue = data.date.includes('T') ? data.date : `${data.date}T12:00:00`
@@ -327,9 +343,14 @@ export function TransactionFormDialog({
               payment_date: paymentDate,
               transaction_id: savedId,
               notes: data.notes || null,
+              carry_over_excess: overpaidRecurring && carryChoice === 'carry',
             },
           })
-          toast.success(t('form.toast.recurringLinked'))
+          toast.success(
+            overpaidRecurring && carryChoice === 'carry'
+              ? tRecurring('markPaid.toastCredit', { amount: formatCurrency(recurringExcess) })
+              : t('form.toast.recurringLinked'),
+          )
         } catch {
           toast.error(t('form.toast.recurringLinkFailed'))
         }
@@ -409,6 +430,19 @@ export function TransactionFormDialog({
     value: String(r.id),
     label: r.name,
   }))
+
+  const linkedRecurring =
+    showLinkSection && linkToRecurring && !alreadyRecurringLinked && recurringId
+      ? (activeRecurring.find((r) => String(r.id) === recurringId) ?? null)
+      : null
+  const enteredAmount = Number(watch('amount'))
+  const recurringDue = linkedRecurring ? amountDue(linkedRecurring) : 0
+  const recurringExcess = linkedRecurring
+    ? Math.round(((Number.isFinite(enteredAmount) ? enteredAmount : 0) - recurringDue) * 100) /
+      100
+    : 0
+  // Under half a cent is rounding, not an overpayment.
+  const overpaidRecurring = linkedRecurring != null && recurringExcess > 0.005
 
   const flow = selectedType === 'income' ? 'in' : selectedType === 'transfer' ? 'move' : 'out'
   const formId = 'transaction-form'
@@ -742,11 +776,38 @@ export function TransactionFormDialog({
                       <FieldLabel>{t('form.links.recurringSelect')}</FieldLabel>
                       <Select
                         value={recurringId}
-                        onValueChange={setRecurringId}
+                        onValueChange={(value) => {
+                          setRecurringId(value)
+                          setCarryChoice(null)
+                          setCarryError(false)
+                        }}
                         options={recurringOptions}
                         placeholder={t('form.links.recurringPlaceholder')}
                       />
                     </Field>
+                  )}
+                  {overpaidRecurring && linkedRecurring && (
+                    <ChoiceList
+                      name="tx-carry-choice"
+                      legend={tRecurring('markPaid.overpaid.question', {
+                        excess: formatCurrency(recurringExcess),
+                        due: formatCurrency(recurringDue),
+                      })}
+                      value={carryChoice}
+                      onChange={(choice) => {
+                        setCarryChoice(choice)
+                        setCarryError(false)
+                      }}
+                      choices={[
+                        {
+                          value: 'carry',
+                          label: carryChoiceLabel(tRecurring, linkedRecurring, recurringExcess),
+                        },
+                        { value: 'drop', label: tRecurring('markPaid.overpaid.drop') },
+                      ]}
+                      error={carryError ? tRecurring('markPaid.overpaid.required') : null}
+                      className="mt-1"
+                    />
                   )}
                 </>
               )}

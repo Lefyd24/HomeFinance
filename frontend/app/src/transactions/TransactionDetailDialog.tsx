@@ -98,12 +98,11 @@ export function TransactionDetailDialog({
       footer={
         <>
           <Button
-            variant="outline"
+            variant="destructive"
             onClick={() => {
               onDelete(transaction)
               onOpenChange(false)
             }}
-            className="text-destructive hover:text-destructive"
           >
             <HugeiconsIcon icon={Delete02Icon} strokeWidth={2} data-icon="inline-start" />
             {t('common:actions.delete')}

@@ -81,7 +81,7 @@ export function OutcomeHistogram({
                 const row = payload[0]?.payload as HistogramRow | undefined
                 if (!row) return null
                 return (
-                  <div className="rounded-lg border border-border bg-popover px-2.5 py-1.5 text-xs shadow-md">
+                  <div className="chart-tooltip">
                     <div className="font-medium">
                       {formatPrice(row.binLow, currency)} – {formatPrice(row.binHigh, currency)}
                     </div>

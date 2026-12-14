@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -7,14 +7,21 @@ import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { CheckmarkCircle02Icon } from '@hugeicons/core-free-icons'
 import { Dialog } from '../ui/Dialog'
 import { Select } from '../ui/Select'
 import { formatCurrency, formatDate, todayIsoDate } from '../lib/format'
 import { listTransactions } from '../transactions/transactionsApi'
+import { useCategories } from '../categories/useCategories'
+import { ChoiceList } from '../ui/ChoiceList'
 import { useRecordRecurringPayment } from './useRecurring'
-import type { RecurringExpense } from './recurringApi'
+import { amountDue, type RecurringExpense } from './recurringApi'
+import { carryChoiceLabel } from './carryChoiceLabel'
+import { FormField, FieldError } from '@/ui/FormField'
+
+type CarryChoice = 'carry' | 'drop' | null
+// Float amounts: differences under half a cent are rounding, not overpayment.
+const EPS = 0.005
 
 const NONE = '__none__'
 const today = () => todayIsoDate()
@@ -26,7 +33,7 @@ function parseLocalDate(iso: string): Date {
 
 function createPaySchema(t: (key: string) => string) {
   return z.object({
-    amount: z.coerce.number<number>().positive(t('markPaid.validation.amountPositive')),
+    amount: z.coerce.number<number>().nonnegative(t('markPaid.validation.amountPositive')),
     payment_date: z.string().min(1, t('markPaid.validation.paymentDateRequired')),
     transaction_id: z.string(),
     notes: z.string().optional(),
@@ -47,17 +54,26 @@ export function MarkPaidDialog({
   const { t } = useTranslation(['recurring', 'common'])
   const paySchema = useMemo(() => createPaySchema(t), [t])
   const recordPayment = useRecordRecurringPayment()
+  const { data: categories = [] } = useCategories()
+  const isIncome =
+    expense?.category_id != null &&
+    categories.find((c) => c.id === expense.category_id)?.type === 'income'
+  const txnType = isIncome ? 'income' : 'expense'
   const { data: txnList } = useQuery({
-    queryKey: ['transactions', { forRecurringPay: true }],
-    queryFn: () => listTransactions({ per_page: 200, page: 1, type: 'expense' }),
+    queryKey: ['transactions', { forRecurringPay: true, type: txnType }],
+    queryFn: () => listTransactions({ per_page: 200, page: 1, type: txnType }),
     enabled: open,
   })
+  const [carryChoice, setCarryChoice] = useState<CarryChoice>(null)
+  const [carryError, setCarryError] = useState(false)
 
   const {
     register,
     control,
     handleSubmit,
     reset,
+    watch,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<PayForm>({
     resolver: zodResolver(paySchema) as never,
@@ -71,8 +87,10 @@ export function MarkPaidDialog({
 
   useEffect(() => {
     if (!open || !expense) return
+    setCarryChoice(null)
+    setCarryError(false)
     reset({
-      amount: expense.amount,
+      amount: amountDue(expense),
       payment_date: today(),
       transaction_id: NONE,
       notes: '',
@@ -91,8 +109,23 @@ export function MarkPaidDialog({
     })),
   ]
 
+  const due = expense ? amountDue(expense) : 0
+  const credit = expense?.credit_balance ?? 0
+  const paidRaw = Number(watch('amount'))
+  const paid = Number.isFinite(paidRaw) ? paidRaw : 0
+  const excess = Math.round((paid - due) * 100) / 100
+  const overpaid = excess > EPS
+
   const onSubmit = handleSubmit(async (data) => {
     if (!expense) return
+    if (data.amount <= 0 && due > 0) {
+      toast.error(t('markPaid.validation.amountPositive'))
+      return
+    }
+    if (overpaid && carryChoice == null) {
+      setCarryError(true)
+      return
+    }
     try {
       await recordPayment.mutateAsync({
         id: expense.id,
@@ -101,9 +134,14 @@ export function MarkPaidDialog({
           payment_date: data.payment_date,
           transaction_id: data.transaction_id === NONE ? null : Number(data.transaction_id),
           notes: data.notes?.trim() ? data.notes.trim() : null,
+          carry_over_excess: overpaid && carryChoice === 'carry',
         },
       })
-      toast.success(t('markPaid.toastSuccess'))
+      toast.success(
+        overpaid && carryChoice === 'carry'
+          ? t('markPaid.toastCredit', { amount: formatCurrency(excess) })
+          : t('markPaid.toastSuccess'),
+      )
       onOpenChange(false)
     } catch {
       toast.error(t('markPaid.toastError'))
@@ -142,44 +180,75 @@ export function MarkPaidDialog({
       }
     >
       <form id="mark-paid-form" onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="pay-amount">{t('markPaid.fields.amountPaid')}</Label>
-          <Input id="pay-amount" type="number" step="0.01" min="0.01" {...register('amount')} />
-          {errors.amount && <p className="text-destructive text-sm">{errors.amount.message}</p>}
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="pay-date">{t('markPaid.fields.paymentDate')}</Label>
-          <Input id="pay-date" type="date" {...register('payment_date')} />
-          {errors.payment_date && (
-            <p className="text-destructive text-sm">{errors.payment_date.message}</p>
+        <FormField label={t('markPaid.fields.amountPaid')} htmlFor="pay-amount">
+          <Input id="pay-amount" type="number" step="0.01" min="0" {...register('amount')} />
+          {errors.amount && <FieldError>{errors.amount.message}</FieldError>}
+          {credit > EPS && expense && (
+            <p className="text-xs text-muted-foreground">
+              {t('markPaid.creditApplied', {
+                credit: formatCurrency(Math.min(credit, expense.amount)),
+                full: formatCurrency(expense.amount),
+                due: formatCurrency(due),
+              })}
+            </p>
           )}
-        </div>
+        </FormField>
 
-        <div className="flex flex-col gap-2">
-          <Label>{t('markPaid.fields.linkTransaction')}</Label>
+        {overpaid && (
+          <ChoiceList
+            name="carry-choice"
+            legend={t('markPaid.overpaid.question', {
+              excess: formatCurrency(excess),
+              due: formatCurrency(due),
+            })}
+            value={carryChoice}
+            onChange={(choice) => {
+              setCarryChoice(choice)
+              setCarryError(false)
+            }}
+            choices={[
+              {
+                value: 'carry',
+                label: expense ? carryChoiceLabel(t, expense, excess) : '',
+              },
+              { value: 'drop', label: t('markPaid.overpaid.drop') },
+            ]}
+            error={carryError ? t('markPaid.overpaid.required') : null}
+          />
+        )}
+
+        <FormField label={t('markPaid.fields.paymentDate')} htmlFor="pay-date">
+          <Input id="pay-date" type="date" {...register('payment_date')} />
+          {errors.payment_date && <FieldError>{errors.payment_date.message}</FieldError>}
+        </FormField>
+
+        <FormField label={t('markPaid.fields.linkTransaction')}>
           <Controller
             control={control}
             name="transaction_id"
             render={({ field }) => (
               <Select
                 value={field.value}
-                onValueChange={field.onChange}
+                onValueChange={(value) => {
+                  field.onChange(value)
+                  // The bank already knows what was paid: use it.
+                  const txn = txnList?.items.find((item) => String(item.id) === value)
+                  if (txn) setValue('amount', Math.abs(txn.amount))
+                }}
                 options={txnOptions}
                 placeholder={t('markPaid.noTransactionLink')}
               />
             )}
           />
-        </div>
+        </FormField>
 
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="pay-notes">{t('markPaid.fields.notes')}</Label>
+        <FormField label={t('markPaid.fields.notes')} htmlFor="pay-notes">
           <Input
             id="pay-notes"
             placeholder={t('markPaid.fields.notesPlaceholder')}
             {...register('notes')}
           />
-        </div>
+        </FormField>
       </form>
     </Dialog>
   )

@@ -265,7 +265,7 @@ function JourneyStrip({
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          <p className="eyebrow">
             {t('journey.title')}
           </p>
           <p className="mt-1 font-heading text-2xl sm:text-3xl font-bold tracking-tight tabular-nums">

@@ -362,7 +362,7 @@ export function DebtsPage() {
           <section className="glass-panel rounded-xl border px-4 py-4 sm:px-6">
             <div className="flex flex-wrap items-center justify-between gap-6">
               <div>
-                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <p className="eyebrow">
                   {t('page.totalOwed')}
                 </p>
                 <p className="mt-1 font-heading text-2xl font-bold tabular-nums tracking-tight sm:text-3xl">
@@ -376,7 +376,7 @@ export function DebtsPage() {
               <ProgressDial percent={summary?.overall_progress_percentage ?? 0} label={t('page.overallPayoff')} />
               <div className="flex flex-wrap gap-x-8 gap-y-2 sm:ms-auto">
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  <p className="eyebrow">
                     {t('page.minMonthly')}
                   </p>
                   <p className="mt-1 text-lg font-semibold tabular-nums">
@@ -384,7 +384,7 @@ export function DebtsPage() {
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  <p className="eyebrow">
                     {t('page.projInterest')}
                   </p>
                   <p className="mt-1 text-lg font-semibold tabular-nums text-destructive">
@@ -630,7 +630,7 @@ function DebtDetailDialog({
       <div className="flex flex-col gap-5">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
+            <p className="eyebrow">
               {apr != null ? t('detail.amountDueInterestIncluded') : t('detail.currentBalance')}
             </p>
             <p className="mt-1 font-heading text-3xl font-bold tabular-nums tracking-tight">
@@ -734,7 +734,7 @@ function DebtDetailDialog({
           <>
             <Separator />
             <div>
-              <p className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <p className="mb-1 eyebrow">
                 {t('detail.notes')}
               </p>
               <p className="whitespace-pre-wrap text-sm text-foreground">{debt.notes}</p>
@@ -773,7 +773,7 @@ function CalcCell({
     <div className={cn('flex flex-col gap-1.5 rounded-lg border border-border p-3', palette.surface)}>
       <div className="flex items-center gap-1.5">
         <HugeiconsIcon icon={icon} strokeWidth={2} className={palette.icon} />
-        <span className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
+        <span className="eyebrow">
           {label}
         </span>
       </div>
@@ -826,8 +826,8 @@ function DebtPaymentsSheet({
   return (
     <>
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent side="right" className="w-full sm:max-w-md flex flex-col gap-0 p-0" showCloseButton>
-          <SheetHeader className="border-b border-border px-5 py-4">
+        <SheetContent side="right" size="md">
+          <SheetHeader>
             <SheetTitle>{t('paymentsSheet.title')}</SheetTitle>
             <SheetDescription>
               {debt
@@ -835,8 +835,8 @@ function DebtPaymentsSheet({
                 : t('paymentsSheet.descriptionNoDebt')}
             </SheetDescription>
           </SheetHeader>
-          <ScrollArea className="flex-1">
-            <div className="flex flex-col gap-2 p-4">
+          <ScrollArea className="min-h-0 flex-1">
+            <div className="flex flex-col gap-2 px-5 py-4">
               {isLoading ? (
                 Array.from({ length: 4 }).map((_, i) => (
                   <Skeleton key={i} className="h-16 w-full rounded-lg" />

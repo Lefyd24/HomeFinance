@@ -150,3 +150,85 @@ describe('TransactionFormDialog tracker picker', () => {
     expect(setTrackersSpy).not.toHaveBeenCalled()
   })
 })
+
+describe('TransactionFormDialog recurring overpayment', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  const gym = {
+    id: 7,
+    user_id: 1,
+    name: 'Gym',
+    amount: 20,
+    category_id: null,
+    account_id: 1,
+    recurrence_interval: 1,
+    recurrence_unit: 'months' as const,
+    start_date: '2026-01-01',
+    next_due_date: '2026-07-05',
+    notes: null,
+    is_active: true,
+    notify_enabled: false,
+    notify_days_before: null,
+    credit_balance: 0,
+    amount_due: 20,
+    created_at: '',
+    updated_at: '',
+  }
+
+  async function linkGym() {
+    stubSupportingQueries()
+    vi.spyOn(recurringApi, 'listRecurringExpenses').mockResolvedValue([gym])
+    vi.spyOn(trackersApi, 'listTrackers').mockResolvedValue([])
+    vi.spyOn(transactionsApi, 'updateTransaction').mockResolvedValue(transaction)
+    const record = vi.spyOn(recurringApi, 'recordRecurringPayment').mockResolvedValue({
+      id: 1,
+      recurring_expense_id: 7,
+      user_id: 1,
+      amount: 42.5,
+      payment_date: '2026-07-01',
+      transaction_id: 1,
+      notes: null,
+      created_at: '',
+    })
+    const user = userEvent.setup()
+    renderDialog()
+    await user.click(await screen.findByRole('checkbox', { name: /link to recurring expense/i }))
+    const combos = screen.getAllByRole('combobox')
+    await user.click(combos[combos.length - 1])
+    await user.click(await screen.findByRole('option', { name: 'Gym' }, { timeout: 3000 }))
+    return { user, record }
+  }
+
+  it('asks before saving when the transaction is larger than the amount due', async () => {
+    const { user, record } = await linkGym()
+    // 42,50 on a 20,00 bill
+    expect(await screen.findByText(/What should happen to the extra/)).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /save/i }))
+    expect(await screen.findByText('Choose what to do with the extra amount.')).toBeInTheDocument()
+    expect(transactionsApi.updateTransaction).not.toHaveBeenCalled()
+
+    // 22,50 extra on a 20,00 bill: covers one payment, the one after costs 17,50
+    await user.click(
+      screen.getByRole('radio', {
+        name: /cover the next payment in full, and the one after will be 17,50/,
+      }),
+    )
+    await user.click(screen.getByRole('button', { name: /save/i }))
+    await waitFor(() =>
+      expect(record).toHaveBeenCalledWith(
+        7,
+        expect.objectContaining({ amount: 42.5, transaction_id: 1, carry_over_excess: true }),
+      ),
+    )
+  })
+
+  it('sends no carry-over when the user declines it', async () => {
+    const { user, record } = await linkGym()
+    await user.click(await screen.findByRole('radio', { name: "Don't carry it over" }))
+    await user.click(screen.getByRole('button', { name: /save/i }))
+    await waitFor(() =>
+      expect(record).toHaveBeenCalledWith(7, expect.objectContaining({ carry_over_excess: false })),
+    )
+  })
+})

@@ -121,7 +121,7 @@ export function RegimeStrip({
             <HugeiconsIcon icon={TREND_ICON[regime.trend]} strokeWidth={2.5} className="size-4" />
             {t(`technical.regime.heroBadge.${badge}`)}
           </span>
-          <span className="text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+          <span className="eyebrow">
             {t('technical.regime.heroTitle')}
           </span>
         </div>

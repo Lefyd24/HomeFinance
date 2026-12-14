@@ -7,7 +7,6 @@ import { useTranslation } from 'react-i18next'
 import { Wallet01Icon } from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog } from '../ui/Dialog'
 import { Select } from '../ui/Select'
@@ -15,6 +14,7 @@ import { useAccounts } from '../accounts/useAccounts'
 import { useAddDebtPayment, useUpdateDebtPayment } from './useDebts'
 import type { Debt, DebtPayment } from './debtsApi'
 import { todayIsoDate } from '../lib/format'
+import { FormField, FormGrid, FieldError } from '@/ui/FormField'
 
 const NONE = '__none__'
 
@@ -183,8 +183,7 @@ export function DebtPaymentDialog({
       }
     >
       <form id="debt-payment-form" onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="payment-amount">{t('paymentDialog.amount.label')}</Label>
+        <FormField label={t('paymentDialog.amount.label')} htmlFor="payment-amount" error={errors.amount?.message}>
           <Input
             id="payment-amount"
             type="number"
@@ -193,12 +192,10 @@ export function DebtPaymentDialog({
             aria-invalid={!!errors.amount}
             {...register('amount')}
           />
-          {errors.amount && <p className="text-destructive text-sm">{errors.amount.message}</p>}
-        </div>
+        </FormField>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="payment-principal">{t('paymentDialog.principal.label')}</Label>
+        <FormGrid>
+          <FormField label={t('paymentDialog.principal.label')} htmlFor="payment-principal">
             <Input
               id="payment-principal"
               type="number"
@@ -207,9 +204,8 @@ export function DebtPaymentDialog({
               placeholder={t('paymentDialog.principal.placeholder')}
               {...register('principal_amount')}
             />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="payment-interest">{t('paymentDialog.interest.label')}</Label>
+          </FormField>
+          <FormField label={t('paymentDialog.interest.label')} htmlFor="payment-interest">
             <Input
               id="payment-interest"
               type="number"
@@ -218,11 +214,10 @@ export function DebtPaymentDialog({
               placeholder={t('paymentDialog.interest.placeholder')}
               {...register('interest_amount')}
             />
-          </div>
-        </div>
+          </FormField>
+        </FormGrid>
 
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="payment-date">{t('paymentDialog.date.label')}</Label>
+        <FormField label={t('paymentDialog.date.label')} htmlFor="payment-date">
           <Input
             id="payment-date"
             type="date"
@@ -230,14 +225,13 @@ export function DebtPaymentDialog({
             {...register('payment_date')}
           />
           {errors.payment_date && (
-            <p className="text-destructive text-sm">{errors.payment_date.message}</p>
+            <FieldError>{errors.payment_date.message}</FieldError>
           )}
-        </div>
+        </FormField>
 
         {!isEdit && (
           <>
-            <div className="flex flex-col gap-2">
-              <Label>{t('paymentDialog.account.label')}</Label>
+            <FormField label={t('paymentDialog.account.label')} hint={t('paymentDialog.account.hint')}>
               <Controller
                 control={control}
                 name="account_id"
@@ -250,8 +244,7 @@ export function DebtPaymentDialog({
                   />
                 )}
               />
-              <p className="text-xs text-muted-foreground">{t('paymentDialog.account.hint')}</p>
-            </div>
+            </FormField>
 
             <label className="flex items-center gap-3 cursor-pointer">
               <Controller
@@ -273,14 +266,13 @@ export function DebtPaymentDialog({
           <p className="text-xs text-muted-foreground">{t('paymentDialog.editLeavesTransaction')}</p>
         )}
 
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="payment-notes">{t('paymentDialog.notes.label')}</Label>
+        <FormField label={t('paymentDialog.notes.label')} htmlFor="payment-notes">
           <Input
             id="payment-notes"
             placeholder={t('paymentDialog.notes.placeholder')}
             {...register('notes')}
           />
-        </div>
+        </FormField>
       </form>
     </Dialog>
   )

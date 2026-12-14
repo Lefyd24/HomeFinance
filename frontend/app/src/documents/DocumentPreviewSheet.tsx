@@ -62,10 +62,10 @@ export function DocumentPreviewSheet({
 
   return (
     <Sheet open={!!document} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full sm:max-w-lg" side="right">
+      <SheetContent side="right" size="lg">
         {document && meta && (
           <>
-            <SheetHeader className="flex-row items-start gap-3 border-b pe-12">
+            <SheetHeader className="flex-row items-start gap-3">
               <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-lg', meta.className)}>
                 <meta.icon size={20} />
               </span>
@@ -104,7 +104,7 @@ export function DocumentPreviewSheet({
 
               {document.description && (
                 <div className="px-4 py-3">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <p className="eyebrow">
                     Description
                   </p>
                   <p className="mt-1 text-sm text-foreground">{document.description}</p>
@@ -117,7 +117,7 @@ export function DocumentPreviewSheet({
               </div>
             </div>
 
-            <SheetFooter className="flex-row border-t pt-4">
+            <SheetFooter className="flex-row">
               <Button
                 className="flex-1"
                 onClick={() => void documentsApi.downloadDocument(document.id, document.filename)}

@@ -200,7 +200,7 @@ export function createColumns(
                   {formatCurrency(amount)}
                 </span>
                 {fullyAllocated && (
-                  <span className="rounded-full bg-muted px-1.5 py-0.5 text-[0.6rem] font-medium uppercase tracking-wide text-muted-foreground">
+                  <span className="rounded-full bg-muted px-1.5 py-0.5 eyebrow">
                     {t('reimbursement.columns.badge')}
                   </span>
                 )}

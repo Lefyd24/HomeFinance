@@ -3,12 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Dialog } from '../ui/Dialog'
 import { Select } from '../ui/Select'
 import { useCreateCategory, useUpdateCategory, useCategories } from './useCategories'
 import { IconPicker } from './IconPicker'
 import type { Category, CategoryType } from './categoriesApi'
+import { FormField } from '@/ui/FormField'
 
 interface CategoryFormDialogProps {
   open: boolean
@@ -96,8 +96,7 @@ export function CategoryFormDialog({ open, onOpenChange, category }: CategoryFor
       onOpenChange={onOpenChange}
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="name">{t('form.name')}</Label>
+        <FormField label={t('form.name')} htmlFor="name">
           <Input
             id="name"
             value={name}
@@ -106,10 +105,9 @@ export function CategoryFormDialog({ open, onOpenChange, category }: CategoryFor
             disabled={isSystem || isPending}
             required
           />
-        </div>
+        </FormField>
 
-        <div className="flex flex-col gap-2">
-          <Label>{t('form.type')}</Label>
+        <FormField label={t('form.type')}>
           <Select
             value={type}
             onValueChange={(value) => {
@@ -123,10 +121,9 @@ export function CategoryFormDialog({ open, onOpenChange, category }: CategoryFor
             ]}
             placeholder={t('form.selectType')}
           />
-        </div>
+        </FormField>
 
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="color">{t('form.color')}</Label>
+        <FormField label={t('form.color')} htmlFor="color">
           <div className="flex items-center gap-2">
             <Input
               id="color"
@@ -145,27 +142,25 @@ export function CategoryFormDialog({ open, onOpenChange, category }: CategoryFor
               className="flex-1 font-mono text-sm"
             />
           </div>
-        </div>
+        </FormField>
 
-        <div className="flex flex-col gap-2">
-          <Label>{t('form.icon')}</Label>
+        <FormField label={t('form.icon')}>
           <IconPicker
             value={icon}
             onChange={setIcon}
             color={color}
             disabled={isSystem || isPending}
           />
-        </div>
+        </FormField>
         {parentOptions.length > 1 && (
-          <div className="flex flex-col gap-2">
-            <Label>{t('form.parentCategory')}</Label>
+          <FormField label={t('form.parentCategory')}>
             <Select
               value={parentId}
               onValueChange={setParentId}
               options={parentOptions}
               placeholder={t('form.selectParent')}
             />
-          </div>
+          </FormField>
         )}
 
         <div className="flex justify-end gap-2 pt-2">

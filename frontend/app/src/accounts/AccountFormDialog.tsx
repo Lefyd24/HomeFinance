@@ -7,7 +7,6 @@ import { useTranslation } from 'react-i18next'
 import { Wallet01Icon } from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Dialog } from '../ui/Dialog'
@@ -17,6 +16,7 @@ import { AccountIcon, BANK_ICONS, getAccountTypeMeta } from './bankIcons'
 import { cn } from '@/lib/utils'
 import { formatCurrency } from '../lib/format'
 import type { Account } from './accountsApi'
+import { FormField, FormGrid } from '@/ui/FormField'
 
 const accountSchema = z.object({
   name: z.string().min(1, 'Account name is required').max(100),
@@ -187,11 +187,9 @@ export function AccountFormDialog({ open, onOpenChange, account }: AccountFormDi
           </div>
         </div>
 
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="name">{t('form.nameLabel')}</Label>
+        <FormField label={t('form.nameLabel')} htmlFor="name" error={errors.name?.message}>
           <Input id="name" placeholder={t('form.namePlaceholder')} {...register('name')} />
-          {errors.name && <p className="text-destructive text-sm">{errors.name.message}</p>}
-        </div>
+        </FormField>
 
         {isProviderSynced && (
           <p className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
@@ -199,9 +197,8 @@ export function AccountFormDialog({ open, onOpenChange, account }: AccountFormDi
           </p>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="flex flex-col gap-2">
-            <Label>{t('form.typeLabel')}</Label>
+        <FormGrid>
+          <FormField label={t('form.typeLabel')}>
             <Controller
               control={control}
               name="type"
@@ -215,9 +212,8 @@ export function AccountFormDialog({ open, onOpenChange, account }: AccountFormDi
                 />
               )}
             />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label>{t('form.currencyLabel')}</Label>
+          </FormField>
+          <FormField label={t('form.currencyLabel')}>
             <Controller
               control={control}
               name="currency"
@@ -231,18 +227,14 @@ export function AccountFormDialog({ open, onOpenChange, account }: AccountFormDi
                 />
               )}
             />
-          </div>
-        </div>
+          </FormField>
+        </FormGrid>
 
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="balance">{t('form.balanceLabel')}</Label>
+        <FormField label={t('form.balanceLabel')} htmlFor="balance" hint={t('form.balanceHint')} error={errors.balance?.message}>
           <Input id="balance" type="number" step="0.01" disabled={isProviderSynced} {...register('balance')} />
-          <p className="text-xs text-muted-foreground">{t('form.balanceHint')}</p>
-          {errors.balance && <p className="text-destructive text-sm">{errors.balance.message}</p>}
-        </div>
+        </FormField>
 
-        <div className="flex flex-col gap-2">
-          <Label>{t('form.iconLabel')}</Label>
+        <FormField label={t('form.iconLabel')}>
           <Controller
             control={control}
             name="icon"
@@ -290,17 +282,16 @@ export function AccountFormDialog({ open, onOpenChange, account }: AccountFormDi
               </ScrollArea>
             )}
           />
-        </div>
+        </FormField>
 
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="description">{t('form.descriptionLabel')}</Label>
+        <FormField label={t('form.descriptionLabel')} htmlFor="description">
           <Textarea
             id="description"
             placeholder={t('form.descriptionPlaceholder')}
             rows={3}
             {...register('description')}
           />
-        </div>
+        </FormField>
 
       </form>
     </Dialog>

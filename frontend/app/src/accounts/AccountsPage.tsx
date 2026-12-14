@@ -189,7 +189,7 @@ export function AccountsPage() {
                 <section key={group.type} className="flex flex-col gap-3">
                   <div className="flex items-baseline gap-3">
                     <span className={cn('size-2 rounded-full', meta.fill)} aria-hidden />
-                    <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                    <h2 className="eyebrow">
                       {meta.plural}
                     </h2>
                     <span className="text-xs tabular-nums text-muted-foreground">
@@ -228,7 +228,7 @@ export function AccountsPage() {
                   className="flex items-baseline gap-3 text-left"
                 >
                   <span className="size-2 rounded-full bg-muted-foreground/40" aria-hidden />
-                  <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                  <h2 className="eyebrow">
                     {t('retired.heading')}
                   </h2>
                   <span className="text-xs tabular-nums text-muted-foreground">
@@ -294,7 +294,7 @@ function AllocationBand({
     <section aria-label={t('allocationLabel')} className="flex flex-col gap-3 pb-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
-          <span className="text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+          <span className="eyebrow">
             {t('summary.totalHeld')}
           </span>
           <span className="font-heading text-2xl font-semibold tabular-nums tracking-tight sm:text-3xl">

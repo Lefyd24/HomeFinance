@@ -30,6 +30,7 @@ from app.models.notification import (
     NotificationSettings,
     PushSubscription,
 )
+from app.models.obligation import Obligation, ObligationPayment
 from app.models.recurring_expense import RecurringExpense, RecurringExpensePayment
 from app.models.saved_report import SavedReport
 from app.models.scenario import Scenario, ScenarioValuation
@@ -68,6 +69,8 @@ __all__ = [
     "InvestorProfile",
     "InvestorProfileRevision",
     "NotificationLog",
+    "Obligation",
+    "ObligationPayment",
     "NotificationRule",
     "NotificationSettings",
     "PushSubscription",

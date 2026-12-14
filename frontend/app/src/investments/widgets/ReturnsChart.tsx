@@ -85,7 +85,7 @@ export function ReturnsChart({
                 if (!active || !payload?.length) return null
                 const row = payload[0].payload as (typeof rows)[number]
                 return (
-                  <div className="rounded-lg border border-border bg-popover px-2.5 py-1.5 text-xs shadow-md">
+                  <div className="chart-tooltip">
                     <div className="font-medium">{row.name ?? row.symbol}</div>
                     <div
                       className={cn(

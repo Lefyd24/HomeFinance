@@ -25,7 +25,8 @@ from app.database import Base
 from app.models import (
     Account, ApiKey, Category, BankConnection, BudgetCategory, CategoryRule, CategoryRuleCondition, DebtPayment,
     FinancialGoal, GoalTransaction, ImportBatch, InvestmentCredential, InviteCode,
-    InvestorProfile, InvestorProfileRevision, NotificationRule, PositionSymbolMap,
+    InvestorProfile, InvestorProfileRevision, NotificationRule, Obligation, ObligationPayment,
+    PositionSymbolMap,
     RecurringExpensePayment, SavedComparison, SavedReport, SavedWatch, Scenario, Tracker,
     TrackerTransaction, TransactionReimbursement, User,
 )
@@ -86,6 +87,11 @@ def world(db, victim, docs_dir):
     w.rec = rec.id
     w.rec_pay = _add(db, RecurringExpensePayment(recurring_expense_id=rec.id, user_id=u.id,
                                                  amount=AMOUNT, payment_date=date.today())).id
+    ob = _add(db, Obligation(user_id=u.id, direction="i_owe", counterparty=f"{MARK} person",
+                             amount=AMOUNT, due_date=date.today(), status="open"))
+    w.ob = ob.id
+    w.ob_pay = _add(db, ObligationPayment(obligation_id=ob.id, user_id=u.id, amount=1.0,
+                                          payment_date=date.today())).id
     tracker = _add(db, Tracker(user_id=u.id, name=f"{MARK} tracker"))
     w.tracker = tracker.id
     _add(db, TrackerTransaction(tracker_id=tracker.id, transaction_id=tx.id, user_id=u.id))
@@ -248,6 +254,12 @@ CASES = [
     _c("PUT", "/api/recurring-expenses/{rec}/payments/{rec_pay}", lambda w, m: {"amount": 1}),
     _c("DELETE", "/api/recurring-expenses/{rec}/payments/{rec_pay}"),
     _c("GET", "/api/recurring-expenses/{rec}/transactions"),
+    # obligations
+    _c("PUT", "/api/obligations/{ob}", lambda w, m: {"counterparty": "HACKED"}),
+    _c("DELETE", "/api/obligations/{ob}"),
+    _c("POST", "/api/obligations/{ob}/payments",
+       lambda w, m: {"amount": 1, "payment_date": "2026-01-01"}),
+    _c("DELETE", "/api/obligations/{ob}/payments/{ob_pay}"),
     # trackers
     _c("GET", "/api/trackers/{tracker}"),
     _c("PUT", "/api/trackers/{tracker}", lambda w, m: {"name": "HACKED"}),
@@ -395,6 +407,7 @@ LEAK_URLS = [
     "/api/debts/upcoming-payments",
     "/api/goals/", "/api/goals/summary",
     "/api/recurring-expenses/", "/api/recurring-expenses/upcoming",
+    "/api/obligations/",
     "/api/trackers/", "/api/scenarios/track-record",
     "/api/reports/saved", "/api/reports/spending", "/api/reports/income",
     "/api/reports/cashflow", "/api/reports/net-worth", "/api/reports/balance-history",

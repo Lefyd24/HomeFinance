@@ -64,8 +64,8 @@ function PickerButton({
       variant="outline"
       size="sm"
       className={cn(
-        'h-9 justify-between gap-2 font-normal',
-        active && 'border-primary/40 bg-primary/8 text-foreground',
+        'h-9 justify-between gap-2 font-normal pointer-coarse:h-10',
+        active && 'bg-primary/10 text-foreground hover:bg-primary/14 dark:bg-primary/16',
       )}
     >
       <span className="flex min-w-0 items-center gap-2">
@@ -267,12 +267,12 @@ function DateRangePicker({
 function FilterChip({ children, onRemove }: { children: ReactNode; onRemove: () => void }) {
   const { t } = useTranslation('transactions')
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/60 py-0.5 ps-2.5 pe-1 text-xs">
+    <span className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/60 py-0.5 ps-2 pe-0.5 text-xs">
       {children}
       <button
         type="button"
         onClick={onRemove}
-        className="rounded-full p-0.5 text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
+        className="rounded-sm p-1 text-muted-foreground transition-colors hover:bg-background hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
       >
         <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} className="size-3" />
         <span className="sr-only">{t('filterBar.removeFilter')}</span>
@@ -443,15 +443,15 @@ export function TransactionFilterBar({
           onValueChange={(value) =>
             set({ type: !value || value === 'all' ? undefined : (value as TransactionType) })
           }
-          className="h-9 shrink-0 border border-border bg-muted/60 p-0.5"
+          className="h-9 w-full shrink-0 rounded-lg bg-(--tabs-list-bg) p-[3px] shadow-field pointer-coarse:h-10 lg:w-auto"
         >
           {typeTabs.map((tab) => (
             <ToggleGroupItem
               key={tab.value}
               value={tab.value}
               className={cn(
-                'h-8 rounded-md px-3 text-muted-foreground hover:bg-transparent hover:text-foreground',
-                'data-[state=on]:bg-background data-[state=on]:shadow-sm',
+                'h-full flex-1 rounded-md px-3 text-muted-foreground transition-[background-color,box-shadow,color] duration-180 ease-out hover:bg-transparent hover:text-foreground lg:flex-none',
+                'data-[state=on]:bg-(--tabs-active-bg) data-[state=on]:text-foreground data-[state=on]:shadow-control',
                 tab.onClass,
               )}
             >
@@ -463,7 +463,9 @@ export function TransactionFilterBar({
           ))}
         </ToggleGroup>
 
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:ms-auto lg:flex lg:items-center">
+        {/* Phone: the period gets a full row, account and category share the
+            next one. Tablet: all three in a row. Desktop: inline with search. */}
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:ms-auto lg:flex lg:items-center [&>*:first-child]:col-span-2 sm:[&>*:first-child]:col-span-1">
           <DateRangePicker
             startDate={filters.start_date}
             endDate={filters.end_date}

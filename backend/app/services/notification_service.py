@@ -7,6 +7,7 @@ from sqlalchemy import func
 from app.models import Account, Budget, Transaction, PortfolioPosition, BankConnection
 from app.models.recurring_expense import RecurringExpense
 from app.models.debt import Debt
+from app.models.obligation import Obligation
 from app.models.notification import NotificationRule, NotificationLog, PushSubscription
 from app.routers.budgets import get_period_dates
 from app.services import mail_service, push_service, email_templates
@@ -44,6 +45,9 @@ def due_recurring(db, user, today, default_days):
         RecurringExpense.notify_enabled == True,
     ).all()
     for r in items:
+        # Fully covered by an earlier overpayment: nothing to pay, nothing to remind.
+        if r.amount_due <= 0:
+            continue
         days = r.notify_days_before or default_days
         if _window(r.next_due_date, today, days):
             delta = (r.next_due_date - today).days
@@ -51,8 +55,8 @@ def due_recurring(db, user, today, default_days):
                 dedupe_key=f"recurring:{r.id}:{r.next_due_date.isoformat()}",
                 type="recurring_due",
                 title=f"{r.name} due soon",
-                body=f"€{r.amount:.2f} due on {r.next_due_date.isoformat()}.",
-                meta={"name": r.name, "amount": float(r.amount or 0),
+                body=f"€{r.amount_due:.2f} due on {r.next_due_date.isoformat()}.",
+                meta={"name": r.name, "amount": r.amount_due,
                       "due_date": r.next_due_date.isoformat(), "days_until_due": delta}))
     return out
 
@@ -74,6 +78,45 @@ def due_debts(db, user, today, default_days):
                 body=f"€{amt:.2f} due on {d.next_payment_date.isoformat()}.",
                 meta={"name": d.name, "amount": float(amt or 0),
                       "due_date": d.next_payment_date.isoformat(), "days_until_due": delta}))
+    return out
+
+
+def due_obligations(db, user, today, default_days):
+    """One reminder inside the lead window and one more once it is overdue."""
+    out = []
+    items = db.query(Obligation).filter(
+        Obligation.user_id == user.id,
+        Obligation.status == "open",
+        Obligation.notify_enabled == True,
+        Obligation.due_date.isnot(None),
+    ).all()
+    for o in items:
+        remaining = o.remaining_amount
+        if remaining <= 0:
+            continue
+        days = o.notify_days_before if o.notify_days_before is not None else default_days
+        delta = (o.due_date - today).days
+        if delta < 0:
+            key = f"obligation:{o.id}:{o.due_date.isoformat()}:overdue"
+            prefix = "Overdue: "
+        elif delta <= days:
+            key = f"obligation:{o.id}:{o.due_date.isoformat()}"
+            prefix = ""
+        else:
+            continue
+        if o.direction == "i_owe":
+            title = f"{prefix}Pay {o.counterparty} €{remaining:.2f} by {o.due_date.isoformat()}"
+        else:
+            title = f"{prefix}{o.counterparty} owes you €{remaining:.2f} by {o.due_date.isoformat()}"
+        out.append(Notification(
+            dedupe_key=key,
+            type="obligation_due",
+            title=title,
+            body=(o.description or title)[:200],
+            channels=["email", "push"],
+            meta={"counterparty": o.counterparty, "direction": o.direction,
+                  "amount": remaining, "due_date": o.due_date.isoformat(),
+                  "days_until_due": delta}))
     return out
 
 
@@ -334,6 +377,10 @@ def _render_email(notif) -> tuple[str, str]:
         return email_templates.debt_due(
             m.get("name", notif.title), m.get("amount", 0),
             m.get("due_date", ""), m.get("days_until_due", 0))
+    if notif.type == "obligation_due":
+        return email_templates.obligation_due(
+            notif.title, m.get("counterparty", ""), m.get("direction", "i_owe"),
+            m.get("amount", 0), m.get("due_date", ""), m.get("days_until_due", 0))
     if notif.type == "balance_below":
         return email_templates.balance_below(
             m.get("account_name", notif.title), m.get("balance", 0), m.get("threshold", 0))
@@ -368,6 +415,7 @@ def _send_email_detailed(user, notif, settings_row, app_settings):
 _NOTIF_URLS = {
     "recurring_due": "/recurring",
     "debt_due": "/debts",
+    "obligation_due": "/obligations",
     "balance_below": "/accounts",
     "budget_percent": "/budgets",
     "scheduled_report": "/reports",

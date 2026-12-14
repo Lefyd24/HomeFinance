@@ -5,7 +5,6 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { Delete02Icon, FavouriteIcon, FloppyDiskIcon } from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Dialog } from '../../ui/Dialog'
 import {
@@ -14,6 +13,7 @@ import {
   useSavedComparisons,
 } from '../useComparison'
 import type { ComparisonPeriod, SavedComparison } from '../comparisonApi'
+import { FormField } from '@/ui/FormField'
 
 /**
  * The two saved-comparison affordances, grouped into one control so the page
@@ -73,9 +73,7 @@ export function SavedComparisonsControl({
         </PopoverTrigger>
         <PopoverContent align="end" className="w-72">
           <div className="flex flex-col gap-1">
-            <p className="px-1 pb-1 text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-              {t('compare.saved.title')}
-            </p>
+            <p className="px-1 pb-1 eyebrow">{t('compare.saved.title')}</p>
             {!saved || saved.length === 0 ? (
               <p className="px-1 py-3 text-center text-xs text-muted-foreground">
                 {t('compare.saved.empty')}
@@ -140,8 +138,7 @@ export function SavedComparisonsControl({
           </Button>
         }
       >
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="save-comparison-name">{t('compare.saveDialog.nameLabel')}</Label>
+        <FormField label={t('compare.saveDialog.nameLabel')} htmlFor="save-comparison-name">
           <Input
             id="save-comparison-name"
             value={name}
@@ -152,7 +149,7 @@ export function SavedComparisonsControl({
               if (e.key === 'Enter') submitSave()
             }}
           />
-        </div>
+        </FormField>
       </Dialog>
     </div>
   )

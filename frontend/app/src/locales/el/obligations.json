@@ -1,0 +1,151 @@
+{
+  "page": {
+    "title": "Οφειλές",
+    "description": "Τι χρωστάς σε άλλους και τι σου χρωστάνε, με προθεσμία.",
+    "add": "Προσθήκη"
+  },
+  "direction": {
+    "i_owe": "Χρωστάω",
+    "owed_to_me": "Μου χρωστάει"
+  },
+  "totals": {
+    "iOwe": "Χρωστάς",
+    "owedToMe": "Σου χρωστάνε",
+    "overdueHint_one": "{{count}} εκπρόθεσμη",
+    "overdueHint_other": "{{count}} εκπρόθεσμες",
+    "openHint_one": "{{count}} ανοιχτή",
+    "openHint_other": "{{count}} ανοιχτές",
+    "none": "Καμία ανοιχτή"
+  },
+  "tabs": {
+    "open": "Ανοιχτές",
+    "settled": "Εξοφλημένες",
+    "cancelled": "Ακυρωμένες"
+  },
+  "sections": {
+    "overdue": "Εκπρόθεσμα",
+    "next7": "Επόμενες 7 ημέρες",
+    "later": "Αργότερα",
+    "undated": "Χωρίς ημερομηνία",
+    "empty": "Δεν υπάρχει τίποτα εδώ."
+  },
+  "due": {
+    "overdue_one": "{{count}} ημέρα καθυστέρηση",
+    "overdue_other": "{{count}} ημέρες καθυστέρηση",
+    "today": "Λήγει σήμερα",
+    "tomorrow": "Αύριο",
+    "inDays_one": "Σε {{count}} ημέρα",
+    "inDays_other": "Σε {{count}} ημέρες",
+    "noDate": "Χωρίς ημερομηνία",
+    "settledOn": "Εξοφλήθηκε {{date}}"
+  },
+  "row": {
+    "paidOf": "{{paid}} από {{total}} πληρωμένα",
+    "direction": {
+      "i_owe": "Χρωστάς",
+      "owed_to_me": "Σου χρωστάει"
+    },
+    "open": "Λεπτομέρειες για {{name}}"
+  },
+  "actions": {
+    "pay": "Πληρωμή",
+    "received": "Τα πήρα",
+    "cancel": "Ακύρωση",
+    "reopen": "Επαναφορά",
+    "more": "Περισσότερες ενέργειες"
+  },
+  "empty": {
+    "title": "Καμία οφειλή",
+    "description": "Πρόσθεσε ποσά που χρωστάς ή που σου χρωστάνε, με ημερομηνία, και λάβε υπενθύμιση πριν λήξουν.",
+    "addFirst": "Πρόσθεσε την πρώτη"
+  },
+  "aria": {
+    "totals": "Σύνολα",
+    "list": "Οφειλές"
+  },
+  "form": {
+    "titleCreate": "Νέα οφειλή",
+    "titleEdit": "Επεξεργασία οφειλής",
+    "description": "Ποσό που πρέπει να δοθεί ή να εισπραχθεί μέχρι μια ημερομηνία.",
+    "none": "Κανένα",
+    "saving": "Αποθήκευση…",
+    "save": "Αποθήκευση αλλαγών",
+    "add": "Προσθήκη",
+    "fields": {
+      "direction": "Κατεύθυνση",
+      "toWhom": "Σε ποιον",
+      "fromWhom": "Από ποιον",
+      "counterpartyPlaceholder": "π.χ. Γιώργος",
+      "amount": "Ποσό (€)",
+      "description": "Για τι",
+      "descriptionPlaceholder": "π.χ. Εισιτήρια συναυλίας",
+      "dueDate": "Προθεσμία (προαιρετικό)",
+      "category": "Κατηγορία",
+      "remind": "Υπενθύμιση",
+      "daysBefore": "Ημέρες πριν την προθεσμία",
+      "notes": "Σημειώσεις",
+      "fromAccount": "Πληρωμή από",
+      "intoAccount": "Είσπραξη σε",
+      "daysBeforeSuffix": "ημέρες πριν"
+    },
+    "validation": {
+      "counterpartyRequired": "Με ποιον είναι;",
+      "amountPositive": "Το ποσό πρέπει να είναι μεγαλύτερο από 0"
+    },
+    "more": "Κατηγορία και σημειώσεις"
+  },
+  "settle": {
+    "titlePay": "Καταγραφή πληρωμής",
+    "titleReceive": "Καταγραφή είσπραξης",
+    "descriptionPay": "Πληρωμή σε {{name}}. Απομένουν {{remaining}}.",
+    "descriptionReceive": "Από {{name}}. Σου χρωστάει ακόμα {{remaining}}.",
+    "amount": "Ποσό (€)",
+    "date": "Ημερομηνία",
+    "tooMuch": "Είναι περισσότερα από τα {{remaining}} που απομένουν.",
+    "recordAs": "Καταγραφή ως",
+    "modes": {
+      "create": "Νέα συναλλαγή",
+      "link": "Υπάρχουσα συναλλαγή (π.χ. από την τράπεζα)",
+      "none": "Μόνο η πληρωμή, χωρίς συναλλαγή"
+    },
+    "fromAccount": "Από λογαριασμό",
+    "intoAccount": "Σε λογαριασμό",
+    "chooseAccount": "Διάλεξε λογαριασμό",
+    "transaction": "Συναλλαγή",
+    "chooseTransaction": "Διάλεξε συναλλαγή",
+    "submit": "Αποθήκευση",
+    "toastSettled": "Εξοφλήθηκε",
+    "toastPartial": "Η πληρωμή καταγράφηκε",
+    "toastRejected": "Δεν καταγράφηκε: έλεγξε το ποσό και τον λογαριασμό",
+    "toastError": "Αποτυχία καταγραφής πληρωμής"
+  },
+  "detail": {
+    "due": "λήξη {{date}}",
+    "remaining": "Απομένουν {{amount}}",
+    "payments": "Πληρωμές",
+    "noPayments": "Καμία πληρωμή ακόμα.",
+    "linked": "Συνδεδεμένη με συναλλαγή",
+    "notLinked": "Χωρίς συναλλαγή",
+    "deletePayment": {
+      "title": "Διαγραφή πληρωμής;",
+      "description": "Το ποσό επιστρέφει στην οφειλή. Η συνδεδεμένη συναλλαγή μένει στις συναλλαγές σου.",
+      "confirmLabel": "Διαγραφή πληρωμής"
+    }
+  },
+  "deleteConfirm": {
+    "title": "Διαγραφή «{{name}}»;",
+    "description": "Διαγράφεται μαζί με τις πληρωμές της. Οι συναλλαγές που έχουν ήδη καταγραφεί παραμένουν.",
+    "confirmLabel": "Διαγραφή"
+  },
+  "toast": {
+    "created": "Προστέθηκε",
+    "updated": "Αποθηκεύτηκε",
+    "createError": "Αποτυχία προσθήκης",
+    "updateError": "Αποτυχία αποθήκευσης",
+    "deleted": "Διαγράφηκε",
+    "deleteError": "Αποτυχία διαγραφής",
+    "cancelled": "Ακυρώθηκε",
+    "reopened": "Άνοιξε ξανά",
+    "paymentDeleted": "Η πληρωμή διαγράφηκε"
+  }
+}

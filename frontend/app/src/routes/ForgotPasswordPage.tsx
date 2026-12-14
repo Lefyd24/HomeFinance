@@ -7,6 +7,7 @@ import * as authApi from '../auth/authApi'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { FieldError } from '@/ui/FormField'
 
 const schema = z.object({ email: z.string().email('Enter a valid email') })
 type Form = z.infer<typeof schema>
@@ -40,7 +41,7 @@ export function ForgotPasswordPage() {
         <div className="space-y-2">
           <Label htmlFor="email">{t('forgotPassword.emailLabel')}</Label>
           <Input id="email" type="email" {...register('email')} />
-          {errors.email && <p className="text-destructive text-sm">{errors.email.message}</p>}
+          {errors.email && <FieldError>{errors.email.message}</FieldError>}
         </div>
         <Button type="submit" className="w-full" disabled={isSubmitting}>
           {t('forgotPassword.submit')}

@@ -15,6 +15,7 @@ import { DebtsPage } from './debts/DebtsPage'
 import { GoalsPage } from './goals/GoalsPage'
 import { TrackersPage } from './trackers/TrackersPage'
 import { RecurringPage } from './recurring/RecurringPage'
+import { ObligationsPage } from './obligations/ObligationsPage'
 import { ReportsPage } from './reports/ReportsPage'
 import { ImportWizardPage } from './import/ImportWizardPage'
 import { DocumentsPage } from './documents/DocumentsPage'
@@ -77,6 +78,7 @@ function App() {
           <Route path="/debts" element={<DebtsPage />} />
           <Route path="/goals" element={<GoalsPage />} />
           <Route path="/recurring" element={<RecurringPage />} />
+          <Route path="/obligations" element={<ObligationsPage />} />
           <Route path="/trackers" element={<TrackersPage />} />
           <Route path="/reports" element={<ReportsPage />} />
           <Route path="/import" element={<ImportWizardPage />} />

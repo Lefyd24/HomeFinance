@@ -44,6 +44,7 @@ def _enrich(expense: RecurringExpense) -> dict:
     data = {c.name: getattr(expense, c.name) for c in expense.__table__.columns}
     data["days_until_due"] = delta
     data["is_overdue"] = delta < 0
+    data["amount_due"] = expense.amount_due
     return data
 
 
@@ -72,7 +73,9 @@ def get_upcoming_recurring_expenses(
             UpcomingRecurringExpense(
                 recurring_expense_id=e.id,
                 name=e.name,
-                amount=e.amount,
+                amount=e.amount_due,
+                full_amount=e.amount,
+                credit_balance=e.credit_balance or 0.0,
                 due_date=e.next_due_date,
                 days_until_due=delta,
                 is_overdue=delta < 0,
@@ -178,6 +181,14 @@ def record_payment(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Recurring expense not found")
 
     assert_owned_refs(db, current_user.id, transaction_ids=(data.transaction_id,))
+    if data.amount <= 0 and expense.amount_due > 0:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Amount must be greater than 0",
+        )
+    credit_used, credit_added = expense.apply_payment_credit(
+        data.amount, data.carry_over_excess
+    )
     payment = RecurringExpensePayment(
         recurring_expense_id=expense_id,
         user_id=current_user.id,
@@ -185,6 +196,8 @@ def record_payment(
         payment_date=data.payment_date,
         transaction_id=data.transaction_id,
         notes=data.notes,
+        credit_used=credit_used,
+        credit_added=credit_added,
     )
     db.add(payment)
 
@@ -205,7 +218,11 @@ def update_payment(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """Update a payment record without touching any linked transaction."""
+    """Update a payment record without touching any linked transaction.
+
+    Credit carried by this payment is left as recorded; delete and re-record
+    the payment to recompute it.
+    """
     expense = db.query(RecurringExpense).filter(
         RecurringExpense.id == expense_id,
         RecurringExpense.user_id == current_user.id,
@@ -236,7 +253,8 @@ def delete_payment(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """Delete a payment and rewind next_due_date. Linked transactions stay put."""
+    """Delete a payment, rewind next_due_date and undo its credit movement.
+    Linked transactions stay put."""
     expense = db.query(RecurringExpense).filter(
         RecurringExpense.id == expense_id,
         RecurringExpense.user_id == current_user.id,
@@ -257,6 +275,7 @@ def delete_payment(
         expense.recurrence_interval,
         expense.recurrence_unit,
     )
+    expense.revert_payment_credit(payment)
     db.delete(payment)
     db.commit()
     return {"message": "Payment deleted successfully"}
@@ -327,6 +346,8 @@ def get_linked_transactions(
                 "account_id": t.account_id,
                 "account_name": t.account.name if t.account else None,
                 "notes": p.notes,
+                "credit_used": p.credit_used or 0.0,
+                "credit_added": p.credit_added or 0.0,
             })
         else:
             # Payment recorded without a linked transaction
@@ -343,6 +364,8 @@ def get_linked_transactions(
                 "account_id": None,
                 "account_name": None,
                 "notes": p.notes,
+                "credit_used": p.credit_used or 0.0,
+                "credit_added": p.credit_added or 0.0,
             })
 
     return {
@@ -353,6 +376,8 @@ def get_linked_transactions(
             "recurrence_interval": expense.recurrence_interval,
             "recurrence_unit": expense.recurrence_unit,
             "next_due_date": expense.next_due_date,
+            "credit_balance": expense.credit_balance or 0.0,
+            "amount_due": expense.amount_due,
             "category_id": expense.category_id,
             "account_id": expense.account_id,
         },

@@ -87,12 +87,8 @@ export function BudgetDetailsSheet({ budget, open, onOpenChange }: BudgetDetails
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="right"
-        className="w-full p-0 flex flex-col gap-0 data-[side=right]:sm:max-w-xl data-[side=right]:md:max-w-2xl"
-        showCloseButton
-      >
-        <SheetHeader className="border-b border-border px-4 py-4 sm:px-6">
+      <SheetContent side="right" size="xl">
+        <SheetHeader>
           <SheetTitle>{budget?.name ?? t('details.titleFallback')}</SheetTitle>
           <SheetDescription>
             {t('details.description', { year })}

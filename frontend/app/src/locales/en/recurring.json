@@ -5,9 +5,19 @@
     "addAction": "Add"
   },
   "totals": {
-    "due30": { "label": "Due in 30 days", "hint": "{{count}} active" },
-    "monthly": { "label": "Monthly commitment", "hint": "All cadences normalised" },
-    "overdue": { "label": "Overdue", "hintAttention": "Needs attention", "hintClear": "All clear" }
+    "due30": {
+      "label": "Due in 30 days",
+      "hint": "{{count}} active"
+    },
+    "monthly": {
+      "label": "Monthly commitment",
+      "hint": "All cadences normalised"
+    },
+    "overdue": {
+      "label": "Overdue",
+      "hintAttention": "Needs attention",
+      "hintClear": "All clear"
+    }
   },
   "tabs": {
     "all": "All",
@@ -64,7 +74,9 @@
       "amount": "Amount",
       "actions": "Payment actions"
     },
-    "paymentOnly": "Payment record only"
+    "paymentOnly": "Payment record only",
+    "coveredByCredit": "Covered by credit",
+    "creditAdded": "+{{amount}} credit"
   },
   "paymentEdit": {
     "title": "Edit payment",
@@ -95,7 +107,8 @@
     "markPaid": "Mark paid",
     "viewTransactions": "Transactions",
     "moreActionsAria": "More actions",
-    "disable": "Disable"
+    "disable": "Disable",
+    "markCovered": "Mark as covered"
   },
   "toast": {
     "resumed": "{{name}} resumed",
@@ -107,7 +120,8 @@
     "updated": "Recurring expense updated",
     "created": "Recurring expense created",
     "updateError": "Failed to update recurring expense",
-    "createError": "Failed to add recurring expense"
+    "createError": "Failed to add recurring expense",
+    "covered": "{{name}}: covered by credit, next due date moved on"
   },
   "deleteConfirm": {
     "title": "Delete {{name}}?",
@@ -179,6 +193,23 @@
       "linkTransaction": "Link to existing transaction (optional)",
       "notes": "Notes",
       "notesPlaceholder": "Optional"
-    }
+    },
+    "creditApplied": "{{credit}} credit from an earlier overpayment is applied: {{due}} due instead of {{full}}.",
+    "overpaid": {
+      "question": "You paid {{excess}} more than the {{due}} due. What should happen to the extra?",
+      "carry": "Deduct {{excess}} from the next payment (next one: {{next}})",
+      "drop": "Don't carry it over",
+      "required": "Choose what to do with the extra amount.",
+      "carryCovers_one": "Use {{excess}} to cover the next payment in full",
+      "carryCovers_other": "Use {{excess}} to cover the next {{count}} payments in full",
+      "carryCoversPlus_one": "Use {{excess}} to cover the next payment in full, and the one after will be {{next}}",
+      "carryCoversPlus_other": "Use {{excess}} to cover the next {{count}} payments in full, and the one after will be {{next}}"
+    },
+    "toastCredit": "Payment recorded — {{amount}} will be deducted next time"
+  },
+  "credit": {
+    "badge": "{{amount}} credit",
+    "dueAfterCredit": "{{due}} due ({{full}} − {{credit}} credit)",
+    "covered": "Covered"
   }
 }

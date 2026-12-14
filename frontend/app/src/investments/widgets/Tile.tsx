@@ -74,7 +74,7 @@ export function Tile({
 /** The one heading treatment every tile uses. */
 export function TileTitle({ children }: { children: ReactNode }) {
   return (
-    <h2 className="truncate text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+    <h2 className="truncate eyebrow">
       {children}
     </h2>
   )

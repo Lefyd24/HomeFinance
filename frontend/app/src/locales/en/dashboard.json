@@ -40,8 +40,10 @@
     "inDays_other": "In {{count}} days",
     "types": {
       "debt": "debt",
-      "recurring": "recurring"
-    }
+      "recurring": "recurring",
+      "obligation": "owed"
+    },
+    "covered": "covered"
   },
   "spending": {
     "title": "Spending by category",

@@ -77,7 +77,7 @@ export function HonestyPanel({ deflated, resultKey }: { deflated: Deflated | nul
         className="flex items-center justify-between gap-2 text-left"
         aria-expanded={!collapsed}
       >
-        <span className="text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+        <span className="eyebrow">
           {t('backtest.honesty.title')}
         </span>
         <HugeiconsIcon

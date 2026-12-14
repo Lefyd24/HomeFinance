@@ -18,6 +18,7 @@ import {
   useUpdateNotificationRule,
 } from './useNotificationSettings'
 import type { NotificationRule, NotificationRuleType } from './notificationsApi'
+import { FormField, FormGrid } from '@/ui/FormField'
 
 function createRuleSchema(t: (key: string) => string) {
   return z.object({
@@ -232,8 +233,7 @@ export function RuleFormDialog({ open, onOpenChange, rule }: RuleFormDialogProps
       className="sm:max-w-lg"
     >
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
-        <div className="flex flex-col gap-2">
-          <Label>{t('ruleForm.ruleType')}</Label>
+        <FormField label={t('ruleForm.ruleType')}>
           <Controller
             control={control}
             name="type"
@@ -246,21 +246,19 @@ export function RuleFormDialog({ open, onOpenChange, rule }: RuleFormDialogProps
               />
             )}
           />
-        </div>
+        </FormField>
 
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="rule-name">{t('ruleForm.name')}</Label>
+        <FormField label={t('ruleForm.name')} htmlFor="rule-name" error={errors.name?.message}>
           <Input
             id="rule-name"
             maxLength={200}
             placeholder={t('ruleForm.namePlaceholder')}
             {...register('name')}
           />
-          {errors.name && <p className="text-destructive text-sm">{errors.name.message}</p>}
-        </div>
+        </FormField>
 
         {(type === 'balance_below' || type === 'budget_percent' || type === 'investment_return_below') && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <FormGrid>
             <div className="flex flex-col gap-2">
               <Label>
                 {type === 'balance_below'
@@ -306,13 +304,12 @@ export function RuleFormDialog({ open, onOpenChange, rule }: RuleFormDialogProps
                 <p className="text-xs text-muted-foreground">{t('ruleForm.returnThresholdHint')}</p>
               )}
             </div>
-          </div>
+          </FormGrid>
         )}
 
         {type === 'investment_scheduled' && (
           <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-2">
-              <Label>{t('ruleForm.investmentAccount')}</Label>
+            <FormField label={t('ruleForm.investmentAccount')}>
               <Controller
                 control={control}
                 name="target_id"
@@ -325,10 +322,9 @@ export function RuleFormDialog({ open, onOpenChange, rule }: RuleFormDialogProps
                   />
                 )}
               />
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="flex flex-col gap-2">
-                <Label>{t('ruleForm.schedule')}</Label>
+            </FormField>
+            <FormGrid>
+              <FormField label={t('ruleForm.schedule')}>
                 <Controller
                   control={control}
                   name="schedule_kind"
@@ -341,26 +337,24 @@ export function RuleFormDialog({ open, onOpenChange, rule }: RuleFormDialogProps
                     />
                   )}
                 />
-              </div>
+              </FormField>
               {scheduleKind === 'every_n_days' && (
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="rule-schedule-value-investment">{t('ruleForm.everyDays')}</Label>
+                <FormField label={t('ruleForm.everyDays')} htmlFor="rule-schedule-value-investment">
                   <Input
                     id="rule-schedule-value-investment"
                     type="number"
                     min={1}
                     {...register('schedule_value')}
                   />
-                </div>
+                </FormField>
               )}
-            </div>
+            </FormGrid>
           </div>
         )}
 
         {type === 'scheduled_report' && (
           <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-2">
-              <Label>{t('ruleForm.reportType')}</Label>
+            <FormField label={t('ruleForm.reportType')}>
               <Controller
                 control={control}
                 name="report_type"
@@ -373,10 +367,9 @@ export function RuleFormDialog({ open, onOpenChange, rule }: RuleFormDialogProps
                   />
                 )}
               />
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="flex flex-col gap-2">
-                <Label>{t('ruleForm.schedule')}</Label>
+            </FormField>
+            <FormGrid>
+              <FormField label={t('ruleForm.schedule')}>
                 <Controller
                   control={control}
                   name="schedule_kind"
@@ -389,24 +382,22 @@ export function RuleFormDialog({ open, onOpenChange, rule }: RuleFormDialogProps
                     />
                   )}
                 />
-              </div>
+              </FormField>
               {scheduleKind === 'every_n_days' && (
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="rule-schedule-value">{t('ruleForm.everyDays')}</Label>
+                <FormField label={t('ruleForm.everyDays')} htmlFor="rule-schedule-value">
                   <Input
                     id="rule-schedule-value"
                     type="number"
                     min={1}
                     {...register('schedule_value')}
                   />
-                </div>
+                </FormField>
               )}
-            </div>
+            </FormGrid>
           </div>
         )}
 
-        <div className="flex flex-col gap-2">
-          <Label>{t('ruleForm.channels')}</Label>
+        <FormField label={t('ruleForm.channels')}>
           <div className="flex flex-wrap gap-4">
             <label className="flex cursor-pointer items-center gap-2">
               <Controller
@@ -435,7 +426,7 @@ export function RuleFormDialog({ open, onOpenChange, rule }: RuleFormDialogProps
               <span className="text-sm">{t('ruleForm.channelPush')}</span>
             </label>
           </div>
-        </div>
+        </FormField>
 
         <label className="flex cursor-pointer items-center gap-3">
           <Controller

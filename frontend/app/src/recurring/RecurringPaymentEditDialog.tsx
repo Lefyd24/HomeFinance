@@ -6,10 +6,10 @@ import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Dialog } from '../ui/Dialog'
 import { useUpdateRecurringPayment } from './useRecurring'
 import type { LinkedTransactionRow } from './recurringApi'
+import { FormField, FieldError } from '@/ui/FormField'
 
 function createSchema(t: (key: string) => string) {
   return z.object({
@@ -94,8 +94,7 @@ export function RecurringPaymentEditDialog({
       }
     >
       <form id="recurring-payment-edit" onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="rec-pay-amount">{t('paymentEdit.amount')}</Label>
+        <FormField label={t('paymentEdit.amount')} htmlFor="rec-pay-amount" error={errors.amount?.message}>
           <Input
             id="rec-pay-amount"
             type="number"
@@ -103,19 +102,16 @@ export function RecurringPaymentEditDialog({
             min={0.01}
             {...register('amount')}
           />
-          {errors.amount && <p className="text-sm text-destructive">{errors.amount.message}</p>}
-        </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="rec-pay-date">{t('paymentEdit.date')}</Label>
+        </FormField>
+        <FormField label={t('paymentEdit.date')} htmlFor="rec-pay-date">
           <Input id="rec-pay-date" type="date" {...register('payment_date')} />
           {errors.payment_date && (
-            <p className="text-sm text-destructive">{errors.payment_date.message}</p>
+            <FieldError>{errors.payment_date.message}</FieldError>
           )}
-        </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="rec-pay-notes">{t('paymentEdit.notes')}</Label>
+        </FormField>
+        <FormField label={t('paymentEdit.notes')} htmlFor="rec-pay-notes">
           <Input id="rec-pay-notes" {...register('notes')} />
-        </div>
+        </FormField>
         <p className="text-xs text-muted-foreground">{t('paymentEdit.leavesTransaction')}</p>
       </form>
     </Dialog>

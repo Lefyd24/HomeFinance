@@ -1,5 +1,5 @@
 import { Fragment, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { NavLink, Outlet, useLocation, useMatch, useResolvedPath } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
 import { useQuery } from '@tanstack/react-query'
@@ -61,7 +61,6 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Separator } from '@/components/ui/separator'
-import { NoiseBackground } from '@/components/ui/noise-background'
 import {
   Sheet,
   SheetContent,
@@ -96,9 +95,7 @@ function BrandMark({ compact = false }: { compact?: boolean }) {
           <span className="font-heading font-bold text-sm tracking-tight truncate">
             {t('brand.name')}
           </span>
-          <span className="text-[10px] uppercase tracking-[0.14em] truncate text-muted-foreground">
-            {t('brand.tagline')}
-          </span>
+          <span className="eyebrow truncate">{t('brand.tagline')}</span>
         </div>
       )}
     </div>
@@ -138,52 +135,50 @@ function NavItemLink({
 }) {
   const { t } = useTranslation('nav')
   const label = t(item.labelKey)
+  // Resolved here rather than through NavLink's render-prop `className`: in the
+  // collapsed rail the link sits inside `TooltipTrigger asChild`, and Radix's
+  // Slot merges `className` as a string, which would print the function.
+  const resolved = useResolvedPath(item.to)
+  const isActive = useMatch({ path: resolved.pathname, end: item.end ?? false }) != null
   const link = (
     <NavLink
       to={item.to}
       end={item.end}
       onClick={onNavigate}
       title={collapsed ? label : undefined}
-      className={({ isActive }) =>
-        cn(
-          'group/nav relative flex items-center rounded-lg text-sm font-medium',
-          'border-0 outline-none ring-0 shadow-none',
-          'transition-[background-color,color,transform] duration-150 ease-out',
-          'focus-visible:outline-none focus-visible:ring-0',
-          collapsed ? 'mx-auto size-9 justify-center px-0' : 'gap-3 px-2.5 py-2',
-          isActive
-            ? cn(
-                'bg-sidebar-primary/12 text-sidebar-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]',
-                !collapsed && 'ps-3',
-              )
-            : cn(
-                'text-sidebar-foreground/75',
-                'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
-                !collapsed && 'hover:translate-x-0.5',
-                collapsed && 'hover:bg-sidebar-accent/80',
-              ),
-          className,
-        )
-      }
-    >
-      {({ isActive }) => (
-        <>
-          {isActive && !collapsed && (
-            <span className="absolute inset-y-0 start-0 w-1 rounded-tl-4xl rounded-bl-4xl bg-sidebar-primary" />
-          )}
-          <HugeiconsIcon
-            icon={item.icon}
-            strokeWidth={isActive ? 2.25 : 1.85}
-            className={cn(
-              'size-4 shrink-0 transition-colors duration-150',
-              isActive
-                ? 'text-sidebar-primary'
-                : 'text-muted-foreground group-hover/nav:text-sidebar-accent-foreground',
-            )}
-          />
-          {!collapsed && <span className="truncate">{label}</span>}
-        </>
+      className={cn(
+        'group/nav relative flex items-center rounded-md text-sm outline-none',
+        'transition-[background-color,color] duration-150 ease-out',
+        'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sidebar-ring',
+        collapsed ? 'mx-auto size-9 justify-center px-0' : 'h-9 gap-3 px-2.5',
+        isActive
+          ? 'bg-sidebar-primary/10 font-semibold text-sidebar-primary dark:bg-sidebar-primary/14'
+          : 'font-medium text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent/70',
+        className,
       )}
+    >
+      {/* The current-page marker: a short bar on the leading edge. It carries
+          the state in shape as well as colour, and it stays when the rail
+          collapses to icons. */}
+      <span
+        aria-hidden
+        className={cn(
+          'absolute start-0 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-e-full bg-sidebar-primary transition-[opacity,scale] duration-200 ease-out',
+          collapsed && '-start-1.5',
+          isActive ? 'scale-y-100 opacity-100' : 'scale-y-50 opacity-0',
+        )}
+      />
+      <HugeiconsIcon
+        icon={item.icon}
+        strokeWidth={isActive ? 2.1 : 1.8}
+        className={cn(
+          'size-[1.125rem] shrink-0 transition-colors duration-150',
+          isActive
+            ? 'text-sidebar-primary'
+            : 'text-muted-foreground group-hover/nav:text-sidebar-accent-foreground',
+        )}
+      />
+      {!collapsed && <span className="truncate">{label}</span>}
     </NavLink>
   )
 
@@ -236,18 +231,19 @@ function NavItemGroup({
         <button
           type="button"
           className={cn(
-            'group/nav flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium',
-            'transition-colors duration-150 ease-out',
+            'group/nav flex h-9 w-full items-center gap-3 rounded-md px-2.5 text-sm font-medium outline-none',
+            'transition-[background-color,color] duration-150 ease-out',
+            'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sidebar-ring',
             childActive
               ? 'text-sidebar-primary'
-              : 'text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+              : 'text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
           )}
         >
           <HugeiconsIcon
             icon={item.icon}
-            strokeWidth={childActive ? 2.25 : 1.85}
+            strokeWidth={childActive ? 2.1 : 1.8}
             className={cn(
-              'size-4 shrink-0',
+              'size-[1.125rem] shrink-0',
               childActive ? 'text-sidebar-primary' : 'text-muted-foreground',
             )}
           />
@@ -256,14 +252,14 @@ function NavItemGroup({
             icon={ArrowDown01Icon}
             strokeWidth={2}
             className={cn(
-              'ms-auto size-3.5 shrink-0 text-muted-foreground transition-transform duration-150',
+              'ms-auto size-3.5 shrink-0 text-muted-foreground transition-transform duration-200 ease-out',
               (open || childActive) && 'rotate-180',
             )}
           />
         </button>
       </CollapsibleTrigger>
-      <CollapsibleContent>
-        <div className="ms-4 mt-1 flex flex-col gap-1 border-s border-sidebar-border ps-2">
+      <CollapsibleContent className="overflow-hidden data-open:animate-collapsible-down data-closed:animate-collapsible-up">
+        <div className="ms-[1.1rem] mt-0.5 flex flex-col gap-0.5 border-s border-sidebar-border ps-2">
           {children.map((child) => (
             <NavItemLink key={child.to} item={child} onNavigate={onNavigate} />
           ))}
@@ -501,7 +497,7 @@ function DesktopSidebar({
       className={cn(
         'shell-sidebar hidden lg:flex lg:flex-col h-dvh sticky top-0 shrink-0 overflow-hidden',
         'glass-bar text-sidebar-foreground',
-        'transition-[width] duration-200 ease-out',
+        'transition-[width] duration-250 ease-in-out',
         collapsed ? 'w-[4.25rem]' : 'w-64',
       )}
     >
@@ -519,6 +515,8 @@ function DesktopSidebar({
             className="ms-auto text-muted-foreground"
             onClick={onToggle}
             aria-label={t('sidebar.collapse')}
+            aria-expanded
+            aria-controls="app-sidebar-nav"
           >
             <HugeiconsIcon icon={SidebarLeftIcon} strokeWidth={2} />
           </Button>
@@ -535,23 +533,21 @@ function DesktopSidebar({
         */}
         <AnimatePresence mode="wait" initial={false}>
           <motion.nav
+            id="app-sidebar-nav"
+            aria-label={t('primaryNav')}
             key={section ?? 'default'}
             initial={{ opacity: 0, x: section ? 10 : -10 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: section ? -10 : 10 }}
             transition={{ duration: 0.18, ease: 'easeOut' }}
-            className={cn('flex flex-col gap-4 p-2', collapsed && 'items-center px-1.5')}
+            className={cn('flex flex-col gap-5 px-2.5 py-2', collapsed && 'items-center px-1.5')}
           >
             {groups.map((group, groupIndex) => (
               <div
                 key={group.groupKey}
-                className={cn('flex flex-col gap-1', collapsed && 'w-full items-center')}
+                className={cn('flex flex-col gap-0.5', collapsed && 'w-full items-center')}
               >
-                {!collapsed && (
-                  <p className="px-2.5 pb-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                    {t(group.groupKey)}
-                  </p>
-                )}
+                {!collapsed && <p className="eyebrow px-2.5 pb-1">{t(group.groupKey)}</p>}
                 {/* Collapsed hides the group headings, so a rule stands in for
                     them — between groups only, never above the first. */}
                 {collapsed && groupIndex > 0 && (
@@ -567,7 +563,7 @@ function DesktopSidebar({
       </ScrollArea>
 
       {(section || collapsed) && (
-        <div className={cn('shrink-0 p-2 flex flex-col gap-2', collapsed && 'items-center')}>
+        <div className={cn('flex shrink-0 flex-col gap-2 px-2.5 py-2', collapsed && 'items-center')}>
           {section && <SidebarBackToDashboard collapsed={collapsed} />}
           {collapsed && (
             <Tooltip>
@@ -577,6 +573,8 @@ function DesktopSidebar({
                   size="icon-sm"
                   onClick={onToggle}
                   aria-label={t('sidebar.expand')}
+                  aria-expanded={false}
+                  aria-controls="app-sidebar-nav"
                 >
                   <HugeiconsIcon
                     icon={SidebarLeftIcon}
@@ -631,74 +629,46 @@ function SidebarBackToDashboard({ collapsed }: { collapsed: boolean }) {
 }
 
 /**
- * A distinct entry point into investments, styled as a small departure from
- * the rest of the top bar (secondary accent, pill shape) rather than another
- * icon button — investments is its own module (separate accounts, sync,
- * market data), so getting there should feel like stepping into another part
- * of the app, not picking another everyday page.
+ * The way between the household ledger and the investments module. One shape
+ * for both directions (in from the top bar, out from the mobile top bar), so
+ * the pair reads as a door rather than as two unrelated buttons.
+ *
+ * It is tinted in the product colour rather than drawn as another icon button:
+ * investments is a module of its own (separate accounts, sync, market data),
+ * and getting there should look like stepping into another room. Static on
+ * purpose; it sits on every screen, so it must not move on its own.
  */
+const SECTION_SWITCH_CLASS = cn(
+  'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-[0.8125rem] font-semibold outline-none',
+  'transition-[background-color,box-shadow,color] duration-150 ease-out active:translate-y-px',
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+  'pointer-coarse:h-9 max-sm:px-2',
+)
+
 function InvestmentsNavButton() {
   const { t } = useTranslation('nav')
   return (
     <NavLink
       to={INVESTMENTS_NAV_ITEM.to}
-      className={cn(
-        'flex shrink-0 items-center rounded-full',
-        'transition-transform duration-150 ease-out active:scale-[0.98]',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50',
-      )}
+      className={({ isActive }) =>
+        cn(
+          SECTION_SWITCH_CLASS,
+          isActive
+            ? 'bg-primary text-primary-foreground'
+            : 'bg-primary/8 text-primary hover:bg-primary/14 dark:bg-primary/12 dark:hover:bg-primary/18',
+        )
+      }
     >
-      {({ isActive }) => (
-        <NoiseBackground
-          containerClassName="w-fit p-1.5 rounded-full mx-auto"
-          gradientColors={[
-            'oklch(34.6% 0.074 256)',
-            'oklch(45% 0.108 250)',
-            'oklch(67.5% 0.176 252)',
-          ]}
-          noiseIntensity={0.08}
-          speed={0.05}
-        >
-          {/* Selected state colours the pill itself (deep navy, the same ink
-              the portfolio uses for its primary card) rather than ringing
-              the outside — the noise blob stays the constant, brand-toned
-              backdrop either way. */}
-          <span
-            className={cn(
-              'flex h-7 items-center gap-1.5 rounded-full px-2 text-xs font-semibold',
-              isActive
-                ? cn(
-                    'bg-linear-to-r from-[#0f1f35] via-[#1e3a5f] to-[#0f1f35] text-slate-50',
-                    'shadow-[0px_2px_0px_0px_rgba(56,189,248,0.20)_inset,0px_0.5px_1px_0px_rgba(0,0,0,0.4)]',
-                  )
-                : cn(
-                    'text-neutral-900 bg-linear-to-r from-white via-neutral-100 to-white',
-                    'dark:from-black dark:via-black dark:to-neutral-900 dark:text-white',
-                  ),
-            )}
-          >
-            <HugeiconsIcon
-              icon={INVESTMENTS_NAV_ITEM.icon}
-              strokeWidth={2.25}
-              className="size-4 shrink-0"
-            />
-            <span className="sr-only sm:not-sr-only">{t(INVESTMENTS_NAV_ITEM.labelKey)}</span>
-          </span>
-        </NoiseBackground>
-      )}
+      <HugeiconsIcon icon={INVESTMENTS_NAV_ITEM.icon} strokeWidth={2} className="size-4 shrink-0" />
+      <span className="sr-only sm:not-sr-only">{t(INVESTMENTS_NAV_ITEM.labelKey)}</span>
     </NavLink>
   )
 }
 
 /**
  * The mobile way out of the investments sub-app (the desktop equivalent lives
- * at the foot of the sidebar — see `SidebarBackToDashboard`, there being no
- * sidebar to put it in on a phone). Deliberately the mirror image of
- * `InvestmentsNavButton` — same noise blob, same pill, arrow reversed. One
- * control takes you in, the other takes you out, and they read as a pair.
- *
- * It sits at the *start* of the top bar rather than in `NavActions`, because
- * leaving a section is a back action, not one of the persistent tools.
+ * at the foot of the sidebar, see `SidebarBackToDashboard`). It sits at the
+ * start of the top bar because leaving a section is a back action.
  */
 function BackToDashboardButton() {
   const { t } = useTranslation('nav')
@@ -706,36 +676,16 @@ function BackToDashboardButton() {
     <NavLink
       to={PRIMARY_NAV_ITEMS[0].to}
       className={cn(
-        'flex shrink-0 items-center rounded-full',
-        'transition-transform duration-150 ease-out active:scale-[0.98]',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50',
+        SECTION_SWITCH_CLASS,
+        'bg-primary/8 text-primary hover:bg-primary/14 dark:bg-primary/12',
       )}
     >
-      <NoiseBackground
-        containerClassName="w-fit p-1.5 rounded-full mx-auto"
-        gradientColors={[
-          'oklch(34.6% 0.074 256)',
-          'oklch(45% 0.108 250)',
-          'oklch(67.5% 0.176 252)',
-        ]}
-        noiseIntensity={0.08}
-        speed={0.05}
-      >
-        <span
-          className={cn(
-            'flex h-7 items-center gap-1.5 rounded-full px-2 text-xs font-semibold',
-            'text-neutral-900 bg-linear-to-r from-white via-neutral-100 to-white',
-            'dark:from-black dark:via-black dark:to-neutral-900 dark:text-white',
-          )}
-        >
-          <HugeiconsIcon
-            icon={ArrowLeft01Icon}
-            strokeWidth={2.25}
-            className="size-4 shrink-0 rtl:rotate-180"
-          />
-          <span className="sr-only sm:not-sr-only">{t('backToDashboard')}</span>
-        </span>
-      </NoiseBackground>
+      <HugeiconsIcon
+        icon={ArrowLeft01Icon}
+        strokeWidth={2.25}
+        className="size-4 shrink-0 rtl:rotate-180"
+      />
+      <span className="sr-only sm:not-sr-only">{t('backToDashboard')}</span>
     </NavLink>
   )
 }
@@ -774,9 +724,7 @@ function MobileTopBar({ inInvestments }: { inInvestments: boolean }) {
       <div className="flex h-14 items-center gap-2 px-3">
         {inInvestments && <BackToDashboardButton />}
         <div className="min-w-0 flex-1">
-          <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-            {inInvestments ? t('investmentsSection') : t('brand.name')}
-          </p>
+          <p className="eyebrow">{inInvestments ? t('investmentsSection') : t('brand.name')}</p>
           <h1 className="font-heading text-sm font-semibold tracking-tight truncate">
             {current ? t(current.labelKey) : t('workspace')}
           </h1>
@@ -862,26 +810,24 @@ function MoreSheet({
       <SheetContent
         side="bottom"
         showCloseButton={false}
-        className="flex h-[78dvh] flex-col gap-0 overflow-hidden rounded-t-3xl border-border/80 p-0"
+        className="overflow-hidden data-[side=bottom]:h-[78dvh]"
       >
         <div className="mx-auto mt-3 mb-1 h-1 w-10 shrink-0 rounded-full bg-muted-foreground/25" />
-        <SheetHeader className="shrink-0 gap-1 pb-2 pt-1">
+        <SheetHeader className="border-b-0 pb-2 pt-1">
           <SheetTitle className="tracking-tight">{t('more')}</SheetTitle>
           <SheetDescription className="text-xs">{t('moreSheet.description')}</SheetDescription>
         </SheetHeader>
         <ScrollArea className="min-h-0 flex-1">
-          <nav className="flex flex-col gap-4 px-3 pb-3">
+          <nav aria-label={t('more')} className="flex flex-col gap-5 px-3 pb-3">
             {groups.map((group) => (
               <div key={group.groupKey} className="flex flex-col gap-1">
-                <p className="px-2.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                  {t(group.groupKey)}
-                </p>
+                <p className="px-2.5 eyebrow">{t(group.groupKey)}</p>
                 {group.items.map((item) => (
                   <NavEntry
                     key={item.to}
                     item={item}
                     onNavigate={() => onOpenChange(false)}
-                    className="py-2.5"
+                    className="h-11"
                   />
                 ))}
               </div>
@@ -1008,9 +954,7 @@ function DesktopTopBar({ inInvestments }: { inInvestments: boolean }) {
   return (
     <header className="shell-topbar glass-bar hidden lg:flex sticky top-0 z-20 h-14 shrink-0 items-center gap-3 px-4">
       <div className="min-w-0">
-        <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-          {inInvestments ? t('investmentsSection') : t('workspace')}
-        </p>
+        <p className="eyebrow">{inInvestments ? t('investmentsSection') : t('workspace')}</p>
         <h1 className="font-heading text-sm font-semibold tracking-tight truncate">
           {current ? t(current.labelKey) : t('brand.name')}
         </h1>
@@ -1040,13 +984,38 @@ function DesktopFooter() {
  * from the existing tokens. One shell, one collapse state; only the nav data
  * and the theming change.
  */
+const SIDEBAR_COLLAPSED_KEY = 'shell.sidebarCollapsed'
+
+function readCollapsed() {
+  try {
+    return window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
 export function AppShell() {
-  const [collapsed, setCollapsed] = useState(false)
+  // A UI preference, not data, so it lives in localStorage and survives reloads.
+  const [collapsed, setCollapsedState] = useState(readCollapsed)
+  const setCollapsed = (update: (value: boolean) => boolean) =>
+    setCollapsedState((value) => {
+      const next = update(value)
+      try {
+        window.localStorage.setItem(SIDEBAR_COLLAPSED_KEY, next ? '1' : '0')
+      } catch {
+        // Private mode or storage disabled: the toggle still works for this visit.
+      }
+      return next
+    })
   const [moreOpen, setMoreOpen] = useState(false)
   const location = useLocation()
   const inInvestments = isInvestmentsRoute(location.pathname)
   const { t } = useTranslation('nav')
   const section = inInvestments ? 'investments' : undefined
+  const pageKey = location.pathname
+    .split('/')
+    .slice(0, inInvestments ? 3 : 2)
+    .join('/')
 
   return (
     <AdvisorProvider>
@@ -1067,8 +1036,13 @@ export function AppShell() {
 
           <main className="shell-main flex-1 min-h-0">
             <div className="shell-main-bg" aria-hidden="true" />
-            <div className="shell-main-scroll pb-[max(4.875rem,calc(4rem+env(safe-area-inset-bottom)))] lg:pb-0">
-              <Outlet />
+            <div className="shell-main-scroll pb-[max(5.5rem,calc(4.5rem+env(safe-area-inset-bottom)))] lg:pb-0">
+              {/* Keyed on the top-level section, so moving between pages
+                  settles the new one in (opacity and a 6px rise, 260ms), while
+                  tabs and filters inside a page never replay it. */}
+              <div key={pageKey} className="animate-page-in">
+                <Outlet />
+              </div>
             </div>
           </main>
 

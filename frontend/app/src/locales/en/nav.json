@@ -27,7 +27,8 @@
     "investmentsOverview": "Overview",
     "backtest": "Backtest",
     "scenarioLibrary": "Scenarios",
-    "technicalAnalysis": "Technical analysis"
+    "technicalAnalysis": "Technical analysis",
+    "obligations": "Owed"
   },
   "groups": {
     "overview": "Overview",

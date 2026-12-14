@@ -18,6 +18,7 @@ import {
   News01Icon,
   FlashIcon,
   Album02Icon,
+  Agreement01Icon,
 } from '@hugeicons/core-free-icons'
 
 export type HugeIcon = typeof DashboardSquare01Icon
@@ -241,6 +242,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { labelKey: 'items.categories', to: '/categories', icon: TagIcon },
       { labelKey: 'items.debts', to: '/debts', icon: BankIcon },
       { labelKey: 'items.recurring', to: '/recurring', icon: RepeatIcon },
+      { labelKey: 'items.obligations', to: '/obligations', icon: Agreement01Icon },
       { labelKey: 'items.trackers', to: '/trackers', icon: Route01Icon },
       { labelKey: 'items.goals', to: '/goals', icon: TargetIcon },
     ],

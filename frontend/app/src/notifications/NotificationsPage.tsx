@@ -13,7 +13,6 @@ import {
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
@@ -53,6 +52,7 @@ import {
 } from './useNotificationSettings'
 import { RuleFormDialog } from './RuleFormDialog'
 import type { NotificationRule } from './notificationsApi'
+import { FormField } from '@/ui/FormField'
 
 function describeRule(
   rule: NotificationRule,
@@ -411,8 +411,7 @@ export function NotificationsPage() {
       <ListCard as="div">
         <h2 className="font-heading text-lg font-semibold">{t('general.title')}</h2>
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="default-days-before">{t('general.defaultDaysBefore')}</Label>
+          <FormField label={t('general.defaultDaysBefore')} htmlFor="default-days-before" hint={t('general.defaultDaysBeforeHint')}>
             <Input
               id="default-days-before"
               type="number"
@@ -421,28 +420,23 @@ export function NotificationsPage() {
               value={generalForm.defaultDaysBefore}
               onChange={(e) => setGeneralForm((f) => ({ ...f, defaultDaysBefore: e.target.value }))}
             />
-            <p className="text-xs text-muted-foreground">{t('general.defaultDaysBeforeHint')}</p>
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label>{t('general.quietHoursStart')}</Label>
+          </FormField>
+          <FormField label={t('general.quietHoursStart')} hint={t('general.quietHoursStartHint')}>
             <Select
               value={generalForm.quietHoursStart}
               onValueChange={(v) => setGeneralForm((f) => ({ ...f, quietHoursStart: v }))}
               options={hourOptions}
               placeholder={t('hourNone')}
             />
-            <p className="text-xs text-muted-foreground">{t('general.quietHoursStartHint')}</p>
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label>{t('general.quietHoursEnd')}</Label>
+          </FormField>
+          <FormField label={t('general.quietHoursEnd')} hint={t('general.quietHoursEndHint')}>
             <Select
               value={generalForm.quietHoursEnd}
               onValueChange={(v) => setGeneralForm((f) => ({ ...f, quietHoursEnd: v }))}
               options={hourOptions}
               placeholder={t('hourNone')}
             />
-            <p className="text-xs text-muted-foreground">{t('general.quietHoursEndHint')}</p>
-          </div>
+          </FormField>
         </div>
         <div className="mt-4 flex justify-end">
           <Button size="sm" disabled={updateSettings.isPending} onClick={() => void handleSaveGeneral()}>
@@ -456,17 +450,15 @@ export function NotificationsPage() {
         <h2 className="font-heading text-lg font-semibold">{t('smtp.title')}</h2>
         <p className="mt-1 text-sm text-muted-foreground">{t('smtp.description')}</p>
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="smtp-host">{t('smtp.host')}</Label>
+          <FormField label={t('smtp.host')} htmlFor="smtp-host">
             <Input
               id="smtp-host"
               placeholder={t('smtp.hostPlaceholder')}
               value={smtpForm.host}
               onChange={(e) => setSmtpForm((f) => ({ ...f, host: e.target.value }))}
             />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="smtp-port">{t('smtp.port')}</Label>
+          </FormField>
+          <FormField label={t('smtp.port')} htmlFor="smtp-port">
             <Input
               id="smtp-port"
               type="number"
@@ -476,18 +468,16 @@ export function NotificationsPage() {
               value={smtpForm.port}
               onChange={(e) => setSmtpForm((f) => ({ ...f, port: e.target.value }))}
             />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="smtp-user">{t('smtp.user')}</Label>
+          </FormField>
+          <FormField label={t('smtp.user')} htmlFor="smtp-user">
             <Input
               id="smtp-user"
               autoComplete="username"
               value={smtpForm.user}
               onChange={(e) => setSmtpForm((f) => ({ ...f, user: e.target.value }))}
             />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="smtp-password">{t('smtp.password')}</Label>
+          </FormField>
+          <FormField label={t('smtp.password')} htmlFor="smtp-password">
             <Input
               id="smtp-password"
               type="password"
@@ -499,9 +489,8 @@ export function NotificationsPage() {
             {settings?.smtp_password_set && !smtpForm.password && (
               <p className="text-xs text-muted-foreground">{t('smtp.passwordSaved')}</p>
             )}
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="smtp-from">{t('smtp.from')}</Label>
+          </FormField>
+          <FormField label={t('smtp.from')} htmlFor="smtp-from">
             <Input
               id="smtp-from"
               type="email"
@@ -509,9 +498,8 @@ export function NotificationsPage() {
               value={smtpForm.from}
               onChange={(e) => setSmtpForm((f) => ({ ...f, from: e.target.value }))}
             />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label>{t('smtp.useTls')}</Label>
+          </FormField>
+          <FormField label={t('smtp.useTls')}>
             <label className="mt-1 flex cursor-pointer items-center gap-3">
               <Switch
                 checked={smtpForm.useTls}
@@ -519,7 +507,7 @@ export function NotificationsPage() {
               />
               <span className="text-sm">{t('smtp.enableTls')}</span>
             </label>
-          </div>
+          </FormField>
         </div>
         <div className="mt-4 flex justify-end gap-2">
           <Button type="button" variant="outline" size="sm" disabled={testingEmail} onClick={() => void handleTestEmail()}>

@@ -12,6 +12,7 @@ import { Dialog } from '../ui/Dialog'
 import { useProviderSettings, useUpdateProviderSettings } from './providerSettingsApi'
 import type { InvestmentProvider } from './investmentsApi'
 import type { ProviderSettings, ProviderSettingsInput } from './providerSettingsApi'
+import { FieldError } from '@/ui/FormField'
 
 /**
  * The per-provider fee schedule, as a form.
@@ -150,7 +151,7 @@ export function ProviderFeeSettingsDialog({
       <form id="provider-fee-form" onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
         {FEE_GROUPS.map((group) => (
           <div key={group.prefix} className="flex flex-col gap-2 rounded-xl border border-border/60 p-3">
-            <p className="text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+            <p className="eyebrow">
               {t(`feeSettings.${group.labelKey}`)}
             </p>
             <div className="grid grid-cols-2 items-end gap-3">
@@ -171,7 +172,7 @@ export function ProviderFeeSettingsDialog({
                       {...register(field)}
                     />
                     {errors[field] && (
-                      <p className="text-destructive text-sm">{errors[field]?.message}</p>
+                      <FieldError>{errors[field]?.message}</FieldError>
                     )}
                   </div>
                 )

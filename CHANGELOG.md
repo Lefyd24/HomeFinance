@@ -6,6 +6,15 @@ Releases that add database migrations or new `.env` settings say so, so you know
 
 ## [Unreleased]
 
+Adds migration `029`. No new `.env` settings.
+
+### Added
+- **Owed.** A new page for one-off amounts with a deadline, both what you owe ("50 € to Giorgos by 5 January") and what others owe you. Each one can send a reminder before the due date and another once it is overdue. Record partial or full payments as a new transaction, link one that already exists (for example from bank sync), or record just the payment. Open amounts also appear under "Due in 30 days" on the dashboard.
+- **Paying more than a recurring bill.** When a payment for a recurring expense is larger than what is due, you are asked whether to deduct the extra from later payments. This works both from "Mark as paid" and when linking a transaction from the transaction form. A large extra covers whole payments first. A payment fully covered by credit shows as "Covered", can be marked with one tap, and sends no reminder. Deleting a payment puts the credit back.
+
+### Fixed
+- The dashboard's upcoming recurring payments no longer get a new random key on every render.
+
 ## [1.5.0] - 2026-11-25
 
 Fixes Freedom24 values, returns and history. Adds migration `028`. No new `.env` settings. Migrations apply automatically on start, so [back up first](docs/operations.md#backups). On its first sync after the update, each Freedom24 account rebuilds its past portfolio history once, so charts and returns change.

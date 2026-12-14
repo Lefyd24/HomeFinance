@@ -40,8 +40,10 @@
     "inDays_other": "Σε {{count}} ημέρες",
     "types": {
       "debt": "χρέος",
-      "recurring": "επαναλαμβανόμενο"
-    }
+      "recurring": "επαναλαμβανόμενο",
+      "obligation": "οφειλή"
+    },
+    "covered": "καλύπτεται"
   },
   "spending": {
     "title": "Έξοδα ανά κατηγορία",

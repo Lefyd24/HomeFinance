@@ -85,7 +85,7 @@ export function IdentityHero({
 
       {markerPct != null && (
         <div className="flex flex-col gap-1.5">
-          <div className="flex items-center justify-between text-[0.65rem] uppercase tracking-[0.14em] text-muted-foreground">
+          <div className="flex items-center justify-between eyebrow">
             <span>{t('research.stats.weekLow')}</span>
             <span>{t('research.rangeBarLabel')}</span>
             <span>{t('research.stats.weekHigh')}</span>

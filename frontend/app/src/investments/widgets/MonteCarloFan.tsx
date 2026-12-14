@@ -212,7 +212,7 @@ export function MonteCarloFan({
       allowOverflow
     >
       <div className="mb-4 flex flex-col gap-2 rounded-lg border border-border/60 bg-muted/20 p-3">
-        <span className="text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+        <span className="eyebrow">
           {t('technical.monteCarlo.settingsLabel')}
         </span>
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
@@ -300,7 +300,7 @@ export function MonteCarloFan({
                   const row = payload[0]?.payload as FanRow | undefined
                   if (!row) return null
                   return (
-                    <div className="rounded-lg border border-border bg-popover px-2.5 py-1.5 text-xs shadow-md">
+                    <div className="chart-tooltip">
                       <div className="mb-1 font-medium text-muted-foreground">{formatDate(String(label))}</div>
                       {row.historical != null && (
                         <div className="flex items-center justify-between gap-3">

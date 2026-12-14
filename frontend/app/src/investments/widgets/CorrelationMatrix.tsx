@@ -77,7 +77,7 @@ function PairPopoverBody({
       </div>
       {rolling.length >= 2 && (
         <div className="flex flex-col gap-1">
-          <p className="text-[0.65rem] uppercase tracking-[0.16em] text-muted-foreground">
+          <p className="eyebrow">
             {t('compare.metrics.correlation.label')}
           </p>
           <RollingCorrelationSparkline series={rolling} />

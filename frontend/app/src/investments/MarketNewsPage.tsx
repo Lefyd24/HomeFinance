@@ -178,7 +178,7 @@ export function MarketNewsPage() {
 
       <section className="flex flex-col gap-3 rounded-xl bg-card p-3 shadow-card sm:p-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+          <span className="eyebrow">
             {t('providers.label')}
           </span>
           <MarketDataProviderSwitch
@@ -212,7 +212,7 @@ export function MarketNewsPage() {
 
         {(holdings.length > 0 || symbol) && (
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+            <span className="eyebrow">
               {t('news.filterByHolding')}
             </span>
             <FilterChip active={!symbol} onClick={() => setFilter({ symbol: null })}>
@@ -541,7 +541,7 @@ function StoryCard({
             <HugeiconsIcon icon={News01Icon} strokeWidth={1.75} />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            <p className="eyebrow">
               {t('news.textArticle')}
             </p>
             {meta && <p className="truncate text-xs text-muted-foreground">{meta}</p>}

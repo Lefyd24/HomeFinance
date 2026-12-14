@@ -26,12 +26,14 @@ export function PageHeader({
   className?: string
 }) {
   return (
-    <div className={cn('flex items-start justify-between gap-3 sm:gap-4 mb-6', className)}>
+    <div className={cn('mb-6 flex items-start justify-between gap-3 sm:gap-4', className)}>
       <div className="min-w-0">
-        <h1 className="text-lg sm:text-xl font-bold font-heading text-foreground tracking-tight">
+        <h1 className="font-heading text-xl font-semibold tracking-tight text-balance text-foreground sm:text-2xl">
           {title}
         </h1>
-        {description && <p className="text-sm text-muted-foreground mt-1">{description}</p>}
+        {description && (
+          <p className="mt-1 max-w-prose text-sm text-pretty text-muted-foreground">{description}</p>
+        )}
       </div>
       {action && (
         <div className="page-header-actions flex shrink-0 items-center gap-2">{action}</div>

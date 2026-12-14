@@ -186,7 +186,7 @@ export function HoldingDetailCard({
 
             <div className="mt-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
               <div className="flex flex-col gap-0.5">
-                <span className="text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                <span className="eyebrow">
                   {t('detail.table.marketValue')}
                 </span>
                 <span className="font-heading text-2xl font-semibold tabular-nums tracking-tight">
@@ -334,7 +334,7 @@ export function HoldingDetailCard({
 function Ledger({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-4">
-      <h4 className="mb-1.5 text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+      <h4 className="mb-1.5 eyebrow">
         {title}
       </h4>
       <dl className="flex flex-col">{children}</dl>
@@ -388,7 +388,7 @@ function LedgerRow({
 function Row({ label, hint, value }: { label: string; hint: string; value: ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
-      <dt className="text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+      <dt className="eyebrow">
         {label}
       </dt>
       <dd className="truncate tabular-nums">{value}</dd>
@@ -450,7 +450,7 @@ function ResearchEnrichment({
 
   return (
     <div className="mt-4 border-t border-border/60 pt-3">
-      <p className="mb-2 text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+      <p className="mb-2 eyebrow">
         {t('holding.research.title')}
       </p>
       <div className="grid grid-cols-3 gap-x-2 gap-y-2 text-xs">

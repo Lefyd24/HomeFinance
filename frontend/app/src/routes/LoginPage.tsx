@@ -97,7 +97,7 @@ export function LoginPage() {
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
         <div className="space-y-1.5">
           <Label htmlFor="email">{t('login.emailLabel')}</Label>
-          <InputGroup className="h-11 bg-muted dark:bg-muted/70">
+          <InputGroup className="h-11">
             <InputGroupAddon>
               <Mail size={16} />
             </InputGroupAddon>
@@ -128,7 +128,7 @@ export function LoginPage() {
               {t('login.forgotPassword')}
             </Link>
           </div>
-          <InputGroup className="h-11 bg-muted dark:bg-muted/70">
+          <InputGroup className="h-11">
             <InputGroupAddon>
               <Lock size={16} />
             </InputGroupAddon>

@@ -547,9 +547,7 @@ export function ComparisonPage() {
           {/* Stress episodes */}
           {nonBenchmarkInstruments.some((i) => i.stress.length > 0) && (
             <div className="flex flex-col gap-2 rounded-xl bg-card p-3 shadow-card">
-              <h2 className="text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                {t('compare.tiles.stress')}
-              </h2>
+              <h2 className="eyebrow">{t('compare.tiles.stress')}</h2>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
                   <tbody>
